@@ -1,7 +1,7 @@
 // UI and direct project links do not depend on the graphics renderer.
 const projects = [
   ['index', 'Software engineer', 'Andrei Bautin', '7+ years building enterprise applications with .NET, React, and Azure.', './Andrei_Bautin_Resume.pdf', 'Explore my background'],
-  ['terra', 'Procedural planet explorer', 'TERRA', 'Fly into a seeded world, then land to gather, build, and use elemental powers.', 'https://andreibautin.github.io/planet-generator/', 'Open TERRA'],
+  ['terra', 'Procedural planet explorer', 'TERRA', 'Generate a world from a seed, fly through its landscapes, and share the same planet by link.', 'https://andreibautin.github.io/planet-generator/', 'Open TERRA'],
   ['nacre', 'Liquid sculpture studio', 'NACRE', 'Sculpt slime, clay, and ice together. Slice, launch, heat, or freeze the result.', 'https://liquid-sculpture-studio.andreibautin94.chatgpt.site/', 'Open NACRE'],
   ['pelagic', 'Interactive ocean life', 'PELAGIC', 'Swim as a luminous jellyfish, manta, or hammerhead, each with its own signature action.', 'https://pelagic.andreibautin94.chatgpt.site/', 'Open PELAGIC'],
 ];

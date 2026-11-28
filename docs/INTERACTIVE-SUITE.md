@@ -1,8 +1,9 @@
 # Interactive demo apps
 
 The portfolio remains a static, single-screen particle application. Its project
-models are previews; opening a project enters the standalone app. Each demo has
-a stateless API for its rules and browser-local saves. There are no accounts,
+models are previews; opening a project enters the standalone app. NACRE and
+PELAGIC have stateless APIs; TERRA generates seeded worlds in browser workers.
+There are no accounts,
 shared worlds, cloud saves, or cross-device sync.
 
 ## NACRE
@@ -40,34 +41,20 @@ audio remain outside this native acceptance pass.
 
 ## TERRA
 
-The original seed-based generator and flight remain. On-foot survival adds
-harvesting, tools, larger construction pieces, digging, recoverable supplies,
-and telekinesis, fire, ice, and flight with shared energy and use progress.
-Camp changes and character progress belong to the saved world, keyed by seed
-and generation settings. The existing Pages URL retains its browser origin
-and uses the hosted API; the hosted app uses that same API directly.
+TERRA is the procedural planet explorer: generate a seeded world, tune its
+settings, fly or tour its landscapes, and share a link to the same world.
+Deterministic generation and worker-built terrain patches are the engineering
+showcase. The generator runs in browser workers; it is not presented as a
+hosted world-generation API. Recent terrain, trees, water, rain and lava work
+remain, with the pre-survival explorer flight and orbit return.
 
-The integrated gate passed 605 tests in 100 files, including real worker-patch
-regressions for floating in inland water and full-pack resource retention.
-The [public Worker app](https://terra.andreibautin94.chatgpt.site) was checked
-without login: planet, streamed terrain, flight, drop, Craft, and floating water
-in native Chrome. Local native checks also confirmed ice and fire casts, cursor
-release, and takeoff. A separate 79-request public API fixture sequence checked
-harvesting, crafting, building, dismantling once, excavation, power cost and
-progress, camp travel, JSON reload, death, and recovery once. Renderer-tree and
-near-death fixtures make that an API test, not a native playthrough.
-
-A complete harvested and built outpost, sustained native movement, touch, and
-long play remain unaccepted in the native browser. Full packs now refuse an
-action that would discard its source; partial supply-bag recovery keeps the
-remainder. Deep rivers and lakes use the drawn water sheet for floating.
-
-This is a bounded survival extension: four camps per saved world, with finite
-construction, excavation, and resource records. A fifth unrecovered death bag
-discards the oldest; there is no dedicated camp-return navigator yet. Survival
-props, creatures, and emissive fire effects use simple proxy graphics. It is
-not a finished Minecraft replacement or a scientific terrain/ecology simulation.
-Thaumara remains tabled.
+The survival experiment is deferred. Its complete source is preserved at
+`preserve/terra-survival-20261128` in the TERRA repository, commit
+`1ee4bc92fc138ef990009018f5993e71a9921b52`, with a future-work handoff there.
+Existing browser saves are left untouched. Survival controls, resource rules
+and game APIs are outside the active portfolio demo. Previous survival test
+and acceptance counts describe that archived milestone, not this explorer
+release. Thaumara also remains tabled.
 
 ## Evidence boundaries
 
