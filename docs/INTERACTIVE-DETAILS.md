@@ -39,25 +39,26 @@ remain. Short/narrow viewports scroll the panel internally, not the page.
 
 ## Model inspection
 
-`dist/hero.js` captures the primary pointer on the canvas. Mouse rotation requires
-holding the right button; left-click sends a wave and left-drag does not rotate.
-Touch keeps direct drag inspection. A six-pixel threshold separates dragging
-from a click. The context menu is suppressed only over an active model canvas.
-Rotation applies before the
-shader positions the model in the stage; text never rotates. Yaw wraps and
-pitch is bounded to 60 degrees each way. Cancel/lost capture, scene changes and
-context loss release capture and end dragging. Nonfinite coordinates are ignored.
-The wheel zooms the model from 0.65 to 1.5 times its normal size, without moving
-text or changing the camera. Pixel/line/page wheel deltas are normalized and
-bounded per event. Ctrl/Command-wheel preserves browser zoom. Text panels scroll
-independently because their wheel events do not target the canvas.
-Turn and zoom buttons provide keyboard equivalents. Reset view clears manual
-rotation and zoom. Selecting another scene resets inspection. The welcome name
-supports the same right-drag, wheel and keyboard controls while staying on Home.
-Manual inspection rotates the full particle geometry, including the name.
-There is no permanent interaction-instruction label over the scene. Turn, zoom
-and reset controls are visually clipped until keyboard focus enters their group,
-then remain visible while focus is within it. Mouse inspection stays active.
+`dist/hero.js` captures pointers only on the canvas. Normal mouse/pen drag
+and one-finger drag rotate the actual particle geometry from the first pixel.
+Right-drag remains compatible. A stationary tap sends a wave; dragging and
+pinching suppress it. A second touch pointer changes distance-based zoom,
+without rotation; lifting it resumes one-finger rotation without a position jump.
+A third pointer is ignored. Controls and selectable copy receive their own input.
+
+Yaw wraps and pitch is bounded to 60 degrees each way. Cancel/lost capture,
+window blur, hiding, scene changes and context loss release all captures.
+Nonfinite coordinates are ignored. Zoom stays between 0.65 and 1.5 times the
+normal size. Wheel deltas normalize pixel/line/page units; Ctrl/Command-wheel
+retains browser zoom. Copy panels scroll independently of the canvas.
+
+There are no visible turn, zoom or reset buttons. Tab focuses the model canvas;
+arrow keys rotate, plus/minus zoom, and Home resets. Screen-reader instructions
+are associated with that canvas, and keyboard focus has a visible inset outline.
+Other shortcuts remain native. All scenes, including the Home name, use this
+same input path. Selection resets inspection, and reduced motion still allows
+explicit manipulation. Details retains its separate disclosure and canvas reflow.
+
 The footer contact shortcut is removed; Contact remains in section navigation
 and the professional panels, with native email and profile links.
 The points/FPS counter is removed. The footer appears only for an actual graphics

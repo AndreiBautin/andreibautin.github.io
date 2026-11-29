@@ -20,16 +20,17 @@
 - Home choices preview their context on focus/hover without routing. Project
   details stay in the stage and remain open across project changes. No modal
   focus traps, including the professional fallback; text stays upright while
-  particle models support explicit drag and keyboard-accessible turn controls.
+  particle models support direct drag and canvas-focused keyboard inspection.
 - Home uses the same thin-rule scene-picker as Projects and Experience. Keep
   captions unboxed and resume milestones compact; models are the visual focus.
-- All particle models, including the Home name, support right-drag and wheel
+- All particle models, including the Home name, support normal drag, pinch and wheel
   inspection. Home has no header branding, role/location label or theme toggle;
   retain four bottom section choices. Interior sections share a compact content
   subheader with a back arrow and Resume/Experience/Projects/Contact navigation;
   keep it above the copy, never fixed in the screen corners.
-- Avoid persistent interaction instructions and footer contact shortcuts. Model
-  controls reveal only on keyboard focus; right-drag and wheel remain active.
+- Avoid persistent interaction instructions and footer contact shortcuts. The
+  focusable canvas has screen-reader instructions and arrow/zoom/reset keys;
+  do not restore visible directional turn buttons.
 - Resume has no decorative baseline. Career nodes/rings/trails move in the gated
   professional shader flow, pause when hidden and settle with reduced motion.
 - Every model has visible idle motion, including Contact flow 5. Keep motion gated
@@ -38,8 +39,8 @@
   controls and a bounded scrolling copy panel. Professional copy children must
   not flex-shrink over one another. Keep the canvas in the upper portrait band
   or beside landscape copy; see docs/MOBILE-REVIEW.md for actual acceptance limits.
-- Enhanced phones now center the model in a clear stage with visible perimeter
-  inspection controls and top section navigation. Details is an accessible
+- Enhanced phones center the model in a clear stage with direct manipulation
+  and top section navigation. Details is an accessible
   disclosure: opening it reflows the canvas above/beside the existing copy,
   without a modal or model-covering text. These phone exceptions do not change
-  the desktop's keyboard-revealed controls or content subheader composition.
+  the desktop's content subheader composition.

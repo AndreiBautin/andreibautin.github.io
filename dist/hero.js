@@ -1,7 +1,7 @@
 const canvas = document.querySelector('.hero-tech'), status = document.getElementById('field-status');
 try {
   const [THREE, { createShapes, createNameShape, hash, interpolateInto }, { default: marks }] = await Promise.all([
-    import('./vendor/three.hero.min.js?v=a8b1155d25'), import('./particle-shapes.js?v=0fa35e5f96'), import('./tech-marks.js?v=2d5d1716e2'),
+    import('./vendor/three.hero.min.js?v=a8b1155d25'), import('./particle-shapes.js?v=63bd9e291b'), import('./tech-marks.js?v=2d5d1716e2'),
   ]);
   for (const name of ['csharp', 'dotnet', 'react', 'azure']) {
     const image = document.createElement('img'); image.alt = name === 'csharp' ? 'C#' : name === 'dotnet' ? '.NET' : name === 'react' ? 'React' : 'Azure'; image.width = image.height = 25;
@@ -18,7 +18,7 @@ try {
   for (let i = 0; i < mask.length; i++) mask[i] = pixels[i * 4 + 3];
   shapes[0] = createNameShape(mask, 1536, 768, count);
   try {
-    const { createWorkShapes } = await import('./work-shapes.js?v=7ff85e91e6');
+    const { createWorkShapes } = await import('./work-shapes.js?v=60f97d4664');
     shapes.push(...createWorkShapes(count));
   } catch {}
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' }); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
@@ -224,10 +224,10 @@ try {
   addEventListener('portfolio:theme', event => { uniforms.uLight.value = event.detail?.light ? 1 : 0; material.blending = uniforms.uLight.value ? THREE.NormalBlending : THREE.AdditiveBlending; render(); });
   addEventListener('portfolio:overlay', event => { overlay = !!event.detail?.open; pointer.set(100, 100); });
   function projectPointer(event) { const box = canvas.getBoundingClientRect(), height = 2 * camera.position.z * Math.tan(42 * Math.PI / 360); pointer.set(((event.clientX - box.left) / box.width - .5) * height * camera.aspect, (.5 - (event.clientY - box.top) / box.height) * height); }
-  let drag = null;
+  const drags = new Map();
   function endDrag() {
-    const id = drag?.id; drag = null;
-    if (id !== undefined && canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+    const ids = [...drags.keys()]; drags.clear();
+    for (const id of ids) if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
   }
   function rotate(dx, dy) {
     const angle = uniforms.uInspect.value;
@@ -243,38 +243,49 @@ try {
   canvas.addEventListener('pointermove', event => {
     if (!Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return;
     projectPointer(event);
-    if (!drag || drag.id !== event.pointerId) return;
-    if (drag.rotate && event.pointerType !== 'touch' && !(event.buttons & 2)) { endDrag(); return; }
+    const drag = drags.get(event.pointerId); if (!drag) return;
+    if (event.pointerType !== 'touch' && !(event.buttons & drag.button)) { endDrag(); return; }
     const x = event.clientX - drag.x, y = event.clientY - drag.y;
-    if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 6) return;
-    drag.moved = true; drag.x = event.clientX; drag.y = event.clientY;
-    if (drag.rotate) rotate(x * .008, y * .008);
+    const other = [...drags.values()].find(item => item !== drag);
+    const distance = other && Math.hypot(drag.x - other.x, drag.y - other.y);
+    drag.moved ||= Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > 3;
+    drag.x = event.clientX; drag.y = event.clientY;
+    if (!other) rotate(x * .008, y * .008);
+    else if (distance > 0) { const next = Math.hypot(drag.x - other.x, drag.y - other.y); if (next > 0) zoom(-Math.log(next / distance) / .0015); }
   });
   canvas.addEventListener('pointerleave', () => pointer.set(100, 100));
   canvas.addEventListener('pointerdown', event => {
-    if (![0, 2].includes(event.button) || overlay || !event.isPrimary || !Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return;
-    drag = { id: event.pointerId, rotate: event.button === 2 || event.pointerType === 'touch', wave: event.button === 0, x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY, moved: false };
+    if (![0, 2].includes(event.button) || overlay || drags.size >= 2 || (drags.size && (event.pointerType !== 'touch' || ![...drags.values()][0].touch)) || !Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return;
+    const pinch = drags.size > 0;
+    for (const item of drags.values()) item.moved = true;
+    drags.set(event.pointerId, { button: event.button === 2 ? 2 : 1, touch: event.pointerType === 'touch', wave: event.button === 0, x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY, moved: pinch });
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener('pointerup', event => {
-    if (!drag || drag.id !== event.pointerId) return;
+    const drag = drags.get(event.pointerId); if (!drag) return;
     if (drag.wave && !drag.moved && !motion.matches) { projectPointer(event); uniforms.uWave.value.set(pointer.x, pointer.y, time); }
-    endDrag();
+    drags.delete(event.pointerId);
+    if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
   });
   canvas.addEventListener('pointercancel', endDrag);
-  canvas.addEventListener('lostpointercapture', endDrag);
+  canvas.addEventListener('lostpointercapture', event => { if (drags.has(event.pointerId)) endDrag(); });
+  addEventListener('blur', endDrag);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) endDrag(); });
   canvas.addEventListener('contextmenu', event => event.preventDefault());
   canvas.addEventListener('wheel', event => {
     if (overlay || event.ctrlKey || event.metaKey || !Number.isFinite(event.deltaY)) return;
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1;
     event.preventDefault(); zoom(Math.max(-160, Math.min(160, event.deltaY * unit)));
   }, { passive: false });
-  document.querySelectorAll('[data-turn]').forEach(button => button.addEventListener('click', () => {
-    const direction = button.dataset.turn;
-    if (direction === 'reset') { uniforms.uInspect.value.set(0, 0); uniforms.uZoom.value = 1; render(); }
-    else if (direction === 'closer' || direction === 'further') zoom(direction === 'closer' ? -100 : 100);
-    else if (direction === 'left' || direction === 'right') rotate(direction === 'left' ? -.3 : .3, 0);
-  }));
+  canvas.addEventListener('keydown', event => {
+    if (overlay || event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = event.key;
+    if (key === 'Home') { uniforms.uInspect.value.set(0, 0); uniforms.uZoom.value = 1; render(); }
+    else if (key === '+' || key === '=' || key === '-') zoom(key === '-' ? 100 : -100);
+    else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key)) rotate(key === 'ArrowLeft' ? -.15 : key === 'ArrowRight' ? .15 : 0, key === 'ArrowUp' ? -.15 : key === 'ArrowDown' ? .15 : 0);
+    else return;
+    event.preventDefault();
+  });
   new ResizeObserver(resize).observe(canvas); motion.addEventListener('change', resume); document.addEventListener('visibilitychange', resume);
   canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); endDrag(); cancelAnimationFrame(frame); document.body.classList.remove('field-ready'); document.body.classList.add('field-unavailable'); status.textContent = 'Graphics paused. Project links remain available.'; });
   canvas.addEventListener('webglcontextrestored', () => location.reload());

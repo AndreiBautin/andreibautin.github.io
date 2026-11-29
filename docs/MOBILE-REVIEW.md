@@ -121,3 +121,37 @@ Claude and Grok's existing native CLI sessions were preserved. Their current
 launcher has no supported in-place task handoff available here; it would require
 restarting them, which this request excludes. No substitute provider sessions
 or log interfaces were launched.
+
+
+## Natural direct manipulation follow-up
+
+`portfolio-natural-drag-20261129-1` removes the perimeter turn/zoom/reset cluster.
+The centered stage, top navigation, safe areas, bottom choices and separate
+Details disclosure retain their existing framing. Normal pointer/finger drag
+rotates every model; two canvas touches zoom proportionally. The canvas alone
+owns these gestures, while text and controls retain their normal input.
+Canvas focus exposes screen-reader instructions; arrows rotate, plus/minus zoom,
+and Home resets, without restoring visible direction buttons.
+
+Supported native Chrome checks on November 29 covered actual desktop PELAGIC
+rotation by normal left drag, PELAGIC drag at 390 x 844 and 320 x 568, Details
+opening/closing and independent copy scrolling at 320 x 568, and Resume dragging
+at 844 x 390. Screenshots showed changed model orientation while section and
+picker state stayed unchanged, with no directional cluster. The desktop
+companion overlapped part of the screenshots and was left in place.
+
+These are native-pointer checks in Chrome responsive viewports, not proof of a
+physical touch device or Safari behavior. The available control API cannot
+produce two simultaneous physical contacts. Pinch ratios, bounds, third-pointer
+rejection, cancellation, one-finger resumption, missed releases, reduced-motion
+inspection and focused keyboard/wheel behavior have synthetic regression tests.
+Physical iPhone multitouch, Safari gesture arbitration, screen-reader operation,
+notch insets and GPU frame rate remain unchecked.
+
+A later desktop keyboard check observed arrow rotation, Home reset and a focus
+outline. Native screenshots intermittently omitted the HTML copy after ordinary
+reloads as well as focus changes; tabbing back to navigation restored a capture
+with the same copy and selection. This is an unresolved capture/presentation
+limitation in this Chrome environment, not proof of a fully checked focus paint
+path. Experimental layering/focus changes were not retained without evidence
+that they solved it. No browser extensions or desktop settings were changed.

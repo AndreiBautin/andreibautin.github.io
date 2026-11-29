@@ -64,9 +64,10 @@ unchanged; the scripts in `scripts/` generate parts of it ahead of time and
 
    Project How it works opens the `aside#project-info` in this same stage.
    `script.js` selects Overview, Under the hood or Preview; the bottom picker
-   changes its article without dismissing it. `hero.js` captures primary drags
+   changes its article without dismissing it. `hero.js` captures canvas drags
    and applies bounded manual inspection in the shader before stage positioning.
-   Text stays upright and native turn/reset buttons remain keyboard accessible.
+   Two touch pointers control proportional zoom; focused-canvas keys provide
+   nonvisual alternatives. Text stays upright and receives its own gestures.
    See [Interactive details](INTERACTIVE-DETAILS.md) for event/fallback behavior.
    A shared content subheader moves above the current copy or project inspector;
    its four direct section choices reflect the active section. Home instead uses
@@ -79,8 +80,7 @@ unchanged; the scripts in `scripts/` generate parts of it ahead of time and
    precession. All nine scenes have distinct idle motion and share slightly
    enlarged model framing, with narrower-screen limits and settled reduced motion.
    Enhanced phone canvases center the actual model with zero vertical offset.
-   `styles.css` reserves a clear central stage with touch controls around its
-   perimeter. The Details disclosure in `script.js` reflows that canvas above
+   `styles.css` reserves a clear central stage without directional buttons. The Details disclosure in `script.js` reflows that canvas above
    or beside the existing copy; `ResizeObserver` in `hero.js` updates its camera
    and pointer bounds. Desktop camera scale, offsets and composition are unchanged.
 
@@ -122,3 +122,13 @@ runs `scripts/smoke.cjs` against the live URL. `serve.cjs` serves `dist/`
 locally on port 4357 with the CSP sent as a real header. Port 4317 belongs to
 Guide on this desktop; sharing its origin can let Guide's cached navigation
 intercept the portfolio preview.
+
+## Geometry and transfer budget
+
+The project targets sample a uniform sphere with inclined orbital traces, a
+half-twist ribbon, and a bell with filament chains and radial internals.
+Professional page faces share a tilted frame; milestone trails are tilted and
+animated by the renderer. Interleaved bands keep adaptive prefixes representative.
+These descriptive comments live here rather than in the transferred target
+modules so direct manipulation fits the unchanged 150 KB compressed hero budget.
+No geometry algorithm or rendering target changed in the gesture correction.

@@ -112,7 +112,6 @@ function sheet(frame, k, n) {
   return framePoint(frame, u, v);
 }
 
-// Page faces, edges and text rows share one tilted frame.
 function documentPoint(frame, k, n, h, g) {
   const p = sheet(frame, k, n);
   const layer = Math.floor(h * 5);
@@ -298,7 +297,6 @@ function career(band, k, n, h, g) {
       color: tone(CYAN, 1 - h),
     };
   }
-  // Tilted milestone trails; motion belongs to the renderer.
   const tilt = 0.85 + node * 0.28;
   const ang = TAU * (0.6 + node * 0.23) + u * 1.25;
   const radius = 0.8 + node * 0.03 + (h - 0.5) * 0.05 * (1 - u);
@@ -357,7 +355,6 @@ export function createWorkShapes(count, seed = 69) {
   if (!Number.isInteger(count) || count < 1 || count > 60000) throw new RangeError('Particle count outside bounds');
   if (!Number.isInteger(seed)) throw new TypeError('Seed must be a finite integer');
   const counts = allocate(count, BANDS);
-  // Interleave bands so adaptive prefixes keep every motif.
   const order = counts.map(() => []), debt = counts.map(() => 0);
   for (let i = 0; i < count; i++) {
     let chosen = 0;
@@ -376,7 +373,6 @@ export function createWorkShapes(count, seed = 69) {
       const n = counts[band];
       const stride = spatialStride(n);
       for (let k = 0; k < n; k++) {
-        // Coprime sampling spreads each motif through every prefix.
         const sampleIndex = k * stride % n;
         const sample = scene(band, sampleIndex, n, hash(cursor, seed + sceneIndex * 13), hash(cursor, seed + 101 + band));
         paint(shape, order[band][k], sample.at, TAG[band], sample.color);

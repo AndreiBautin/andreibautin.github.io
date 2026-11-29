@@ -222,90 +222,90 @@ test('instant startup paints the work target without the name-to-work morph', ()
 });
 
 function inspection() {
-  const listeners = new Map(), captures = new Set(), turns = new Map();
+  const listeners = new Map(), captures = new Set(), global = new Map(), documentEvents = new Map();
   const angle = { x: 0, y: 0, set(x, y) { this.x = x; this.y = y; } };
   let waves = 0, renders = 0;
   const context = vm.createContext({
-    Math, active: 4, overlay: false, time: 2,
+    Math, Map, overlay: false, time: 2,
     uniforms: { uInspect: { value: angle }, uZoom: { value: 1 }, uWave: { value: { set() { waves++; } } } },
     motion: { matches: false }, pointer: { set() {} }, projectPointer() {}, render() { renders++; },
-    canvas: { clientHeight: 900, addEventListener(type, fn) { listeners.set(type, fn); }, setPointerCapture(id) { captures.add(id); }, hasPointerCapture(id) { return captures.has(id); }, releasePointerCapture(id) { captures.delete(id); } },
-    document: { querySelectorAll() { return ['left', 'right', 'closer', 'further', 'reset'].map(turn => ({ dataset: { turn }, addEventListener(_type, fn) { turns.set(turn, fn); } })); } },
+    addEventListener(type, fn) { global.set(type, fn); },
+    canvas: { clientHeight: 900, addEventListener(type, fn) { listeners.set(type, fn); }, setPointerCapture(id) { captures.add(id); }, hasPointerCapture(id) { return captures.has(id); }, releasePointerCapture(id) { captures.delete(id); listeners.get('lostpointercapture')?.({ pointerId: id }); } },
+    document: { hidden: false, addEventListener(type, fn) { documentEvents.set(type, fn); } },
   });
-  const begin = source.indexOf('  let drag = null;'), end = source.indexOf('  new ResizeObserver', begin);
+  const begin = source.indexOf('  const drags = new Map();'), end = source.indexOf('  new ResizeObserver', begin);
   assert(end > begin);
   vm.runInContext(source.slice(begin, end), context);
   const send = (type, extra = {}) => {
     const event = { button: 0, buttons: 1, pointerType: 'mouse', isPrimary: true, pointerId: 1, clientX: 100, clientY: 100, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...extra };
     listeners.get(type)(event); return event;
   };
-  const right = (type, extra = {}) => send(type, { button: 2, buttons: 2, ...extra });
-  return { context, angle, send, right, turns, captures, get waves() { return waves; }, get renders() { return renders; } };
+  const touch = (type, id, x, y = 100) => send(type, { pointerType: 'touch', pointerId: id, isPrimary: id === 1, clientX: x, clientY: y });
+  return { context, angle, send, touch, captures, global, documentEvents, get waves() { return waves; }, get renders() { return renders; } };
 }
 
-test('drag inspection separates waves from rotation and cancels cleanly', () => {
+test('normal pointer drag rotates immediately, bounds pitch and separates taps from dragging', () => {
   const f = inspection();
-  f.send('pointerdown'); f.send('pointermove', { clientX: 103 }); f.send('pointerup');
-  assert.equal(f.angle.x, 0); assert.equal(f.waves, 1); assert.equal(f.captures.size, 0);
-  f.right('pointerdown'); f.right('pointermove', { pointerId: 2, clientX: 200 });
-  assert.equal(f.angle.x, 0, 'another pointer cannot steer the captured model');
-  f.right('pointermove', { clientX: 200, clientY: 10000 }); f.right('pointerup');
-  assert(f.angle.x > 0); assert.equal(f.angle.y, Math.PI / 3); assert.equal(f.waves, 1);
-  const before = f.angle.x;
-  f.send('pointerdown'); f.send('pointercancel'); f.send('pointermove', { clientX: 300 });
-  assert.equal(f.angle.x, before);
-  assert.equal(f.captures.size, 0);
-  f.send('pointerdown'); f.send('lostpointercapture'); f.send('pointerup');
-  assert.equal(f.waves, 1);
-  f.send('pointerdown'); f.send('pointermove', { clientX: NaN });
-  assert.equal(f.angle.x, before, 'malformed synthetic input cannot poison the view');
-});
-
-test('rotation controls render manually in reduced motion and reset the view', () => {
-  const f = inspection(); f.context.motion.matches = true;
-  f.turns.get('right')(); assert.equal(f.angle.x, .3); assert(f.renders > 0);
-  f.turns.get('left')(); assert.equal(f.angle.x, 0);
-  f.right('pointerdown'); f.right('pointermove', { clientX: 200 }); f.right('pointerup');
-  assert(f.angle.x > 0); assert.equal(f.waves, 0);
-  f.turns.get('reset')(); assert.equal(f.angle.x, 0); assert.equal(f.angle.y, 0);
-  f.context.active = 0; f.turns.get('right')(); assert.equal(f.angle.x, .3, 'the welcome name is inspectable too');
-});
-
-test('only held right mouse drag rotates; left drag, release and context menu stay distinct', () => {
-  const f = inspection();
-  f.send('pointerdown'); f.send('pointermove', { clientX: 250 }); f.send('pointerup');
-  assert.equal(f.angle.x, 0); assert.equal(f.waves, 0);
-  f.right('pointerdown'); f.right('pointerup'); assert.equal(f.waves, 0);
+  f.send('pointerdown'); f.send('pointermove', { clientX: 101 });
+  assert.equal(f.angle.x, .008, 'the first pixel moves the actual geometry');
+  f.send('pointermove', { clientX: 200, clientY: 10000 }); f.send('pointerup');
+  assert(f.angle.x > 0); assert.equal(f.angle.y, Math.PI / 3); assert.equal(f.waves, 0); assert.equal(f.captures.size, 0);
+  f.send('pointerdown'); f.send('pointerup'); assert.equal(f.waves, 1);
+  f.send('pointerdown', { button: 2 }); f.send('pointerup'); assert.equal(f.waves, 1);
   assert.equal(f.send('contextmenu').defaultPrevented, true);
-  f.right('pointerdown'); f.right('pointermove', { clientX: 180, buttons: 0 });
-  assert.equal(f.angle.x, 0); assert.equal(f.captures.size, 0);
-  f.context.active = 0; assert.equal(f.send('contextmenu').defaultPrevented, true);
 });
 
-test('wheel zoom is bounded, normalizes units, preserves browser zoom and resets', () => {
+test('two touch pointers pinch proportionally, ignore a third and resume rotation without jumping', () => {
   const f = inspection(), scale = f.context.uniforms.uZoom;
-  f.context.motion.matches = true;
+  f.touch('pointerdown', 1, 100); f.touch('pointerdown', 2, 200);
+  assert.equal(f.captures.size, 2, 'the nonprimary second finger must be accepted');
+  f.touch('pointerdown', 3, 300); assert.equal(f.captures.size, 2);
+  f.touch('pointermove', 2, 225); assert.equal(scale.value, 1.25); assert.equal(f.angle.x, 0);
+  f.touch('pointermove', 2, 500); assert.equal(scale.value, 1.5);
+  f.touch('pointermove', 2, 110); assert.equal(scale.value, .65);
+  f.touch('pointerup', 2, 110); assert.equal(f.captures.size, 1);
+  f.touch('pointermove', 1, 110); assert.equal(f.angle.x, .08);
+  f.touch('pointerup', 1, 110); assert.equal(f.waves, 0); assert.equal(f.captures.size, 0);
+});
+
+test('cancel, lost capture, blur, hiding and scene cleanup release every pointer', () => {
+  for (const cleanup of [f => f.send('pointercancel'), f => f.send('lostpointercapture'), f => f.global.get('blur')(), f => { f.context.document.hidden = true; f.documentEvents.get('visibilitychange')(); }, f => vm.runInContext('endDrag()', f.context)]) {
+    const f = inspection(); f.touch('pointerdown', 1, 100); f.touch('pointerdown', 2, 200);
+    cleanup(f); assert.equal(f.captures.size, 0);
+    f.touch('pointermove', 1, 300); f.touch('pointerup', 1, 300);
+    assert.equal(f.angle.x, 0); assert.equal(f.waves, 0);
+  }
+});
+
+test('stale mouse releases, foreign pointers, invalid input and overlays cannot steer the model', () => {
+  const f = inspection();
+  f.send('pointerdown'); f.send('pointermove', { pointerId: 2, clientX: 200 });
+  f.send('pointermove', { clientX: NaN }); assert.equal(f.angle.x, 0);
+  f.send('pointermove', { clientX: 200, buttons: 0 }); assert.equal(f.captures.size, 0); assert.equal(f.angle.x, 0);
+  f.context.overlay = true; f.send('pointerdown'); assert.equal(f.captures.size, 0);
+  assert.equal(f.send('keydown', { key: 'ArrowRight' }).defaultPrevented, false);
+});
+
+test('canvas keyboard inspection renders with reduced motion, resets and leaves other shortcuts alone', () => {
+  const f = inspection(); f.context.motion.matches = true;
+  assert.equal(f.send('keydown', { key: 'ArrowRight' }).defaultPrevented, true); assert.equal(f.angle.x, .15); assert(f.renders > 0);
+  f.send('keydown', { key: 'ArrowUp' }); assert.equal(f.angle.y, -.15);
+  f.send('keydown', { key: '+' }); assert(f.context.uniforms.uZoom.value > 1);
+  f.send('keydown', { key: 'Home' }); assert.equal(f.angle.x, 0); assert.equal(f.angle.y, 0); assert.equal(f.context.uniforms.uZoom.value, 1);
+  for (const props of [{ key: 'Tab' }, { key: 'ArrowRight', altKey: true }, { key: '+', ctrlKey: true }, { key: '-', metaKey: true }]) assert.equal(f.send('keydown', props).defaultPrevented, false);
+  f.touch('pointerdown', 1, 100); f.touch('pointermove', 1, 150); f.touch('pointerup', 1, 150);
+  assert(f.angle.x > 0); assert.equal(f.waves, 0);
+});
+
+test('wheel zoom normalizes units, bounds scale and preserves browser zoom', () => {
+  const f = inspection(), scale = f.context.uniforms.uZoom;
   assert.equal(f.send('wheel', { deltaY: -100, deltaMode: 0 }).defaultPrevented, true);
-  assert(scale.value > 1); assert(f.renders > 0);
-  f.turns.get('reset')(); assert.equal(scale.value, 1);
-  f.send('wheel', { deltaY: -6.25, deltaMode: 1 }); const lineZoom = scale.value;
-  f.turns.get('reset')(); f.send('wheel', { deltaY: -100, deltaMode: 0 });
-  assert.equal(scale.value, lineZoom);
+  assert(scale.value > 1); const pixelZoom = scale.value;
+  f.send('keydown', { key: 'Home' }); f.send('wheel', { deltaY: -6.25, deltaMode: 1 }); assert.equal(scale.value, pixelZoom);
   for (let i = 0; i < 20; i++) f.send('wheel', { deltaY: -1, deltaMode: 2 });
   assert.equal(scale.value, 1.5);
-  for (let i = 0; i < 20; i++) f.turns.get('further')();
+  for (let i = 0; i < 20; i++) f.send('keydown', { key: '-' });
   assert.equal(scale.value, .65);
   for (const props of [{ ctrlKey: true, deltaY: 100 }, { metaKey: true, deltaY: 100 }, { deltaY: NaN }]) assert.equal(f.send('wheel', props).defaultPrevented, false);
   assert.equal(scale.value, .65);
-  f.turns.get('reset')(); assert.equal(scale.value, 1);
-  f.context.active = 0; assert.equal(f.send('wheel', { deltaY: -100 }).defaultPrevented, true); assert(scale.value > 1);
-});
-
-test('welcome name accepts held-right drag and zoom without selecting another scene', () => {
-  const f = inspection(); f.context.active = 0;
-  f.right('pointerdown'); f.right('pointermove', { clientX: 210, clientY: 150 }); f.right('pointerup');
-  assert(f.angle.x > 0); assert(f.angle.y > 0);
-  f.send('wheel', { deltaY: -100 }); assert(f.context.uniforms.uZoom.value > 1);
-  assert.equal(f.context.active, 0); assert.equal(f.waves, 0);
-  f.turns.get('reset')(); assert.equal(f.angle.x, 0); assert.equal(f.angle.y, 0); assert.equal(f.context.uniforms.uZoom.value, 1);
 });
