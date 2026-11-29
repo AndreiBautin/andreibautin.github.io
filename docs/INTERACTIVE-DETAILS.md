@@ -39,22 +39,24 @@ remain. Short/narrow viewports scroll the panel internally, not the page.
 
 ## Phone reading flow
 
-On enhanced phone layouts, Details opens the project inspector directly rather
-than introducing a summary and a second How it works action. The same 140 x 44
-control becomes Back to model, with a back chevron and an expanded state. The
-desktop-only Back to project row stays hidden on phones. Resume, Experience and
-Contact use the same disclosure around their existing copy.
+The top Details / Back to model toggle is removed. The model has a clear stage
+above the active scene's compact reading area, or beside it in landscape. Only
+that bounded area scrolls; section navigation and bottom scene choices remain
+available. Project Open / How it works actions lead the reading area, followed
+by its caption. How it works opens the existing notes; Back to project stays
+sticky inside those notes, away from the top of the screen. Resume, Experience
+and Contact expose their copy and actions directly, without a disclosure layer.
 
-Opening focuses the reading heading without scrolling the page; returning focuses
-Details. Collapsing preserves the selected article step and each panel's scroll
-position. Reopening restores both. Neither action changes the scene or resets
-manual model orientation. Escape collapses reading once; subsequent Escape does
-not navigate or focus an invisible desktop opener. Open dialogs retain priority.
-Scene changes invalidate queued focus work and update the controlled panel.
+Opening project notes focuses the heading without page scrolling; returning
+focuses the visible How it works action. Reopening the same project retains its
+reading step and scroll. Selecting a different project starts its Overview.
+Neither reading action changes the scene, camera framing or manual orientation.
+Escape closes project notes once; another Escape leaves that project selected.
+Professional keyboard navigation and dialog priority retain their existing paths.
+No asynchronous disclosure focus work or hidden phone opener remains.
 
-Canvas reflow and reading content have short transitions, disabled for reduced
-motion. Only content children animate: transforming the inspector itself would
-move its fixed phone navigation. Desktop notes retain their existing flow.
+Desktop composition is unchanged. Never transform the inspector ancestor:
+its fixed phone navigation must remain anchored to the screen.
 
 ## Model inspection
 
@@ -76,7 +78,7 @@ arrow keys rotate, plus/minus zoom, and Home resets. Screen-reader instructions
 are associated with that canvas, and keyboard focus has a visible inset outline.
 Other shortcuts remain native. All scenes, including the Home name, use this
 same input path. Selection resets inspection, and reduced motion still allows
-explicit manipulation. Details retains its separate disclosure and canvas reflow.
+explicit manipulation. Contextual notes stay separate from canvas input.
 
 The footer contact shortcut is removed; Contact remains in section navigation
 and the professional panels, with native email and profile links.

@@ -158,6 +158,8 @@ that they solved it. No browser extensions or desktop settings were changed.
 
 ## Details flow follow-up
 
+Historical intermediate design, superseded by the contextual-flow removal below.
+
 `portfolio-details-flow-20261129-1` addresses the observed two-layer phone flow:
 Details exposed a summary with How it works, followed by both Back to project
 and Close details. Project Details now opens the existing inspector directly.
@@ -188,3 +190,31 @@ These observations use Chrome responsive viewports and native pointer/keyboard
 input. Physical Safari, multitouch, safe-area insets, screen-reader output and
 GPU frame rate remain unchecked. Existing native CLI sessions and unrelated
 applications were preserved; no linked demo source changed.
+
+## Remove the top Details toggle
+
+`portfolio-remove-top-details-20261129-1` removes the toggle, its hidden-caption
+state and its dedicated keyboard/focus machinery. Live inspection confirmed that
+simply deleting its markup would have left all phone copy and actions hidden.
+The active caption now lives in a compact bounded reading area below the clear
+model stage; landscape puts them side by side. The page itself does not scroll.
+Project Open / How it works actions lead that area. Notes retain their existing
+Overview / Under the hood / Preview choices and source link, with a sticky
+Back to project action inside the reading panel. Resume milestones, experience
+steps, the PDF and contact actions remain in their existing contextual flow.
+
+Project note step and scroll are retained when closing and reopening. Heading
+and return focus use preventScroll, and reading never emits a renderer scene
+event. A different project starts its own Overview. The shipped-script navigation
+regressions cover this state, Escape, cancelled/modified events, focus, native
+link fallbacks, professional routes and independent navigation. Obsolete tests
+for the removed disclosure are replaced by contextual navigation regressions.
+
+Native Chrome review covered 390 x 844 project framing/direct drag and notes;
+320 x 568 project actions, lower launch/source links and sticky return, plus
+Resume and Contact scrolling to their PDF/profile actions; 568 x 320 Experience
+copy and step controls beside the model; and unchanged desktop project notes.
+No top toggle or replacement appeared in these views. Long copy still needs
+internal scrolling, especially on the smallest phone. Physical Safari, real
+multitouch, screen-reader output, notch behavior and GPU frame rate remain
+unchecked. Native CLI sessions, Matrix layout and VideoPlayer were untouched.

@@ -149,6 +149,38 @@ test('project field notes are nonmodal, explorable and close on navigation or Es
   details.emit('click'); f.ready(); f.experience.emit('click'); assert.equal(panel.hidden, true);
 });
 
+test('contextual notes retain reading step and scroll when returning, without another scene event', () => {
+  const f = fixture('#pelagic'), panel = f.ids.get('project-info'), opener = f.ids.get('scene-details');
+  opener.emit('click');
+  f.detailSteps[1].emit('click'); panel.scrollTop = 128;
+  const sceneCount = f.scenes.length;
+  f.ids.get('close-project-details').emit('click');
+  assert.equal(panel.hidden, true); assert.equal(f.document.activeElement, opener);
+  assert.equal(opener.getAttribute('aria-expanded'), 'false');
+  panel.scrollTop = 0; // display:none may clamp a browser's scroll offset.
+  opener.emit('click');
+  assert.equal(panel.hidden, false); assert.equal(panel.scrollTop, 128);
+  assert.equal(opener.getAttribute('aria-expanded'), 'true');
+  assert.equal(f.document.activeElement, f.ids.get('project-info-title'));
+  assert.deepEqual(f.detailContents.map(content => content.hidden), [true, false, true]);
+  assert.equal(f.scenes.length, sceneCount, 'reading leaves model orientation and scene alone');
+  assert.equal(f.location.hash, '#pelagic');
+  f.win.emit('keydown', { key: 'Escape' });
+  f.win.emit('keydown', { key: 'Escape' });
+  assert.equal(f.document.activeElement, opener); assert.equal(f.location.hash, '#pelagic');
+  f.buttons[1].emit('click'); opener.emit('click');
+  assert.deepEqual(f.detailContents.map(content => content.hidden), [false, true, true]);
+  assert.equal(panel.scrollTop, 0, 'a different project starts its own overview');
+});
+
+test('cancelled or modified Escape does not close contextual notes', () => {
+  for (const flags of [{ defaultPrevented: true }, { ctrlKey: true }, { metaKey: true }, { altKey: true }]) {
+    const f = fixture('#nacre'); f.ids.get('scene-details').emit('click');
+    f.win.emit('keydown', { key: 'Escape', ...flags });
+    assert.equal(f.ids.get('project-info').hidden, false);
+  }
+});
+
 test('fallback experience stays nonmodal when enhancement is unavailable', () => {
   const f = fixture(); f.experience.emit('click'); assert.equal(f.about.open, true);
   f.win.emit('keydown', { key: 'Escape' }); assert.equal(f.about.open, false);

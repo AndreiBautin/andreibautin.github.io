@@ -1,41 +1,5 @@
 // UI and direct project links do not depend on the graphics renderer.
-const mobileDetails = (() => {
-  const button = document.getElementById('mobile-details');
-  if (!button) return;
-  const positions = new WeakMap();
-  let revision = 0;
-  const visible = () => !!button.getClientRects?.().length;
-  const panel = () => workMode !== null ? document.querySelector('.work-hud>.work-view:not([hidden])') : !projectPanel.hidden ? projectPanel : document.querySelector('.scene-copy');
-  function show(open) {
-    if (!visible()) return;
-    if (open && currentProject > 0 && workMode === null && fallbackMode === null && projectPanel.hidden) openProjectDetails(false);
-    const target = panel(), version = ++revision;
-    if (!open && target) positions.set(target, target.scrollTop);
-    document.body.classList.toggle('mobile-copy-open', open);
-    button.setAttribute('aria-expanded', String(open));
-    button.textContent = open ? 'Back to model' : 'Details';
-    if (target) button.setAttribute('aria-controls', target.id);
-    if (!open) button.focus({ preventScroll: true });
-    else requestAnimationFrame(() => {
-      if (version !== revision || panel() !== target || !visible()) return;
-      target?.querySelector('h2')?.focus({ preventScroll: true });
-      if (target) target.scrollTop = positions.get(target) ?? 0;
-    });
-  }
-  button.hidden = false;
-  document.body.classList.add('mobile-stage');
-  addEventListener('portfolio:scene', () => {
-    revision++;
-    if (visible()) requestAnimationFrame(() => { const target = panel(); if (target) button.setAttribute('aria-controls', target.id); });
-  });
-  button.addEventListener('click', () => show(button.getAttribute('aria-expanded') !== 'true'));
-  addEventListener('keydown', event => {
-    if (!event.defaultPrevented && event.key === 'Escape' && !document.querySelector('dialog[open]') && button.getAttribute('aria-expanded') === 'true' && visible()) {
-      show(false); event.preventDefault();
-    }
-  });
-  return { visible };
-})();
+document.body.classList.add('mobile-stage');
 const projects = [
   ['index', 'Software engineer', 'Andrei Bautin', '7+ years building enterprise applications with .NET, React, and Azure.', './Andrei_Bautin_Resume.pdf', 'Explore my background'],
   ['terra', 'Procedural planet explorer', 'TERRA', 'Generate a world from a seed, fly through its landscapes, and share the same planet by link.', 'https://andreibautin.github.io/planet-generator/', 'Open TERRA'],
@@ -76,6 +40,7 @@ const workFallbacks = {
 };
 let currentProject = 0, workMode = null, fallbackMode = null;
 const projectPanel = document.getElementById('project-info');
+let readingStep = 'overview', readingScroll = 0;
 let aboutOpener = null;
 function placeNavigation() {
   const target = workMode !== null ? document.getElementById('work-navigation') : !projectPanel.hidden ? projectPanel : document.querySelector('.scene-copy');
@@ -85,6 +50,7 @@ function placeNavigation() {
   if (standaloneBack) standaloneBack.hidden = true;
 }
 function closeProjectDetails(restoreFocus = false) {
+  if (!projectPanel.hidden) readingScroll = projectPanel.scrollTop;
   projectPanel.hidden = true;
   document.body.classList.remove('project-details-view');
   document.getElementById('scene-details').setAttribute('aria-expanded', 'false');
@@ -93,15 +59,17 @@ function closeProjectDetails(restoreFocus = false) {
 }
 function projectStep(key) {
   if (!['overview', 'build', 'preview'].includes(key)) return;
+  readingStep = key;
   document.querySelectorAll('[data-detail-step]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.detailStep === key)));
   document.querySelectorAll('[data-detail-content]').forEach(content => { content.hidden = content.dataset.detailContent !== key; });
 }
 function openProjectDetails(focusTitle = true) {
-  projectStep('overview'); projectPanel.hidden = false;
+  projectStep(readingStep); projectPanel.hidden = false;
   document.body.classList.add('project-details-view');
   document.getElementById('scene-details').setAttribute('aria-expanded', 'true');
   placeNavigation();
   if (focusTitle) document.getElementById('project-info-title').focus({ preventScroll: true });
+  projectPanel.scrollTop = readingScroll;
 }
 document.querySelectorAll('[data-detail-step]').forEach(button => button.addEventListener('click', () => projectStep(button.dataset.detailStep)));
 document.getElementById('close-project-details').addEventListener('click', () => closeProjectDetails(true));
@@ -115,6 +83,7 @@ function select(index, updateUrl = true) {
   if (document.getElementById('about').open) document.getElementById('about').close();
   const keepDetails = !projectPanel.hidden && currentProject !== 0 && workMode === null && fallbackMode === null;
   closeProjectDetails();
+  if (currentProject !== index) { readingStep = 'overview'; readingScroll = 0; }
   currentProject = index; workMode = null; fallbackMode = null;
   markSection(index === 0 ? 'home' : 'projects');
   document.getElementById('scene-summary').setAttribute('aria-live', index === 0 ? 'off' : 'polite');
@@ -255,7 +224,6 @@ document.querySelectorAll('dialog').forEach(dialog => {
 addEventListener('keydown', event => {
   if (!event.defaultPrevented && event.key === 'Escape' && document.getElementById('about').open) { document.getElementById('about').close(); return; }
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-  if (event.key === 'Escape' && mobileDetails?.visible()) return;
   if (!projectPanel.hidden && event.key === 'Escape') { closeProjectDetails(true); return; }
   if ((workMode !== null || fallbackMode !== null) && event.key === 'Escape') { select(currentProject || 1); return; }
   const index = ['1', '2', '3', '4'].indexOf(event.key);

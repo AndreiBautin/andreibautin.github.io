@@ -81,11 +81,12 @@ unchanged; the scripts in `scripts/` generate parts of it ahead of time and
    enlarged model framing, with narrower-screen limits and settled reduced motion.
    Enhanced phone canvases center the actual model with zero vertical offset.
    `styles.css` reserves a clear central stage without directional buttons. The
-   Details disclosure in `script.js` opens the project inspector in one action
-   and reflows the canvas above or beside the existing copy. Back to model keeps
-   the reading step, panel scroll and manual orientation. Guarded focus work and
-   Escape handling prevent stale focus or accidental scene changes. Content
-   children animate without transforming the fixed navigation's ancestor.
+   active scene copy is available in a bounded reading area below the model, or
+   beside it in landscape. There is no top Details disclosure. Existing contextual
+   How it works / Back to project controls in `script.js` open/close the project
+   inspector, retaining its step and scroll with normal heading/return focus.
+   Reading does not dispatch scene events or reset model orientation. Professional
+   captions, resume and contact actions remain directly available in their panels.
    `ResizeObserver` in `hero.js` updates its camera
    and pointer bounds. Desktop camera scale, offsets and composition are unchanged.
 

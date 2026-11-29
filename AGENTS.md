@@ -39,12 +39,11 @@
   controls and a bounded scrolling copy panel. Professional copy children must
   not flex-shrink over one another. Keep the canvas in the upper portrait band
   or beside landscape copy; see docs/MOBILE-REVIEW.md for actual acceptance limits.
-- Enhanced phones center the model in a clear stage with direct manipulation
-  and top section navigation. Details is an accessible
-  disclosure: opening it reflows the canvas above/beside the existing copy,
-  without a modal or model-covering text. These phone exceptions do not change
-  the desktop's content subheader composition.
-- Phone Details opens project notes directly, with one stable Back to model
-  affordance. Preserve the reading step, scroll and model orientation on collapse.
-  Escape must not fall through to hidden desktop controls or scene navigation.
-  Animate inspector children, never its ancestor: transforms relocate fixed nav.
+- Enhanced phones keep the draggable model clear above/beside a compact bounded
+  reading area. Active scene information and actions are visible in that flow;
+  do not reintroduce a top Details / Back to model toggle or hide all captions.
+  Projects retain contextual Open / How it works and Back to project controls.
+  Resume, Experience and Contact expose their existing copy without disclosure.
+  These phone exceptions do not change desktop composition. Preserve reading
+  step, scroll and model orientation on a project notes round trip. Never
+  transform the inspector ancestor: transforms relocate its fixed phone nav.
