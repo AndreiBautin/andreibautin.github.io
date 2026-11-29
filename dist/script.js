@@ -1,20 +1,40 @@
 // UI and direct project links do not depend on the graphics renderer.
-(() => {
+const mobileDetails = (() => {
   const button = document.getElementById('mobile-details');
   if (!button) return;
+  const positions = new WeakMap();
+  let revision = 0;
+  const visible = () => !!button.getClientRects?.().length;
+  const panel = () => workMode !== null ? document.querySelector('.work-hud>.work-view:not([hidden])') : !projectPanel.hidden ? projectPanel : document.querySelector('.scene-copy');
   function show(open) {
+    if (!visible()) return;
+    if (open && currentProject > 0 && workMode === null && fallbackMode === null && projectPanel.hidden) openProjectDetails(false);
+    const target = panel(), version = ++revision;
+    if (!open && target) positions.set(target, target.scrollTop);
     document.body.classList.toggle('mobile-copy-open', open);
     button.setAttribute('aria-expanded', String(open));
-    button.textContent = open ? 'Close details' : 'Details';
+    button.textContent = open ? 'Back to model' : 'Details';
+    if (target) button.setAttribute('aria-controls', target.id);
+    if (!open) button.focus({ preventScroll: true });
+    else requestAnimationFrame(() => {
+      if (version !== revision || panel() !== target || !visible()) return;
+      target?.querySelector('h2')?.focus({ preventScroll: true });
+      if (target) target.scrollTop = positions.get(target) ?? 0;
+    });
   }
   button.hidden = false;
   document.body.classList.add('mobile-stage');
+  addEventListener('portfolio:scene', () => {
+    revision++;
+    if (visible()) requestAnimationFrame(() => { const target = panel(); if (target) button.setAttribute('aria-controls', target.id); });
+  });
   button.addEventListener('click', () => show(button.getAttribute('aria-expanded') !== 'true'));
   addEventListener('keydown', event => {
-    if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true' && button.getClientRects().length) {
-      show(false); button.focus({ preventScroll: true }); event.preventDefault();
+    if (!event.defaultPrevented && event.key === 'Escape' && !document.querySelector('dialog[open]') && button.getAttribute('aria-expanded') === 'true' && visible()) {
+      show(false); event.preventDefault();
     }
   });
+  return { visible };
 })();
 const projects = [
   ['index', 'Software engineer', 'Andrei Bautin', '7+ years building enterprise applications with .NET, React, and Azure.', './Andrei_Bautin_Resume.pdf', 'Explore my background'],
@@ -235,6 +255,7 @@ document.querySelectorAll('dialog').forEach(dialog => {
 addEventListener('keydown', event => {
   if (!event.defaultPrevented && event.key === 'Escape' && document.getElementById('about').open) { document.getElementById('about').close(); return; }
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.key === 'Escape' && mobileDetails?.visible()) return;
   if (!projectPanel.hidden && event.key === 'Escape') { closeProjectDetails(true); return; }
   if ((workMode !== null || fallbackMode !== null) && event.key === 'Escape') { select(currentProject || 1); return; }
   const index = ['1', '2', '3', '4'].indexOf(event.key);

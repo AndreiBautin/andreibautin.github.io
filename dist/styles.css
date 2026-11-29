@@ -104,13 +104,13 @@ body:not(.field-unavailable) .field-footer{display:none}
   .scene-actions :is(a,button),.detail-steps button,.inspector-top button{min-height:44px;display:inline-flex;align-items:center}
 }
 
-/* Enhanced phones orbit controls around a clear central model stage.
+/* Enhanced phones keep navigation outside a clear central model stage.
    Details reflow the canvas into separate space; they never overlay it. */
 #mobile-details{display:none}
 @media(max-width:600px),(max-width:1000px) and (max-height:500px){
   body.mobile-stage{--phone-left:max(16px,env(safe-area-inset-left));--phone-right:max(16px,env(safe-area-inset-right));--phone-top:max(16px,env(safe-area-inset-top));--phone-bottom:max(16px,env(safe-area-inset-bottom));--stage-top:120px;--stage-bottom:120px}
   body.mobile-copy-open{--stage-bottom:50svh}
-  .mobile-stage .hero-tech{inset:var(--stage-top) 0 var(--stage-bottom);height:calc(100% - var(--stage-top) - var(--stage-bottom));width:100%}
+  .mobile-stage .hero-tech{inset:var(--stage-top) 0 var(--stage-bottom);height:calc(100% - var(--stage-top) - var(--stage-bottom));width:100%;transition:opacity .48s ease,inset .28s ease,width .28s ease,height .28s ease}
   .mobile-stage .scene-copy,.mobile-stage .project-inspector{left:var(--phone-left);right:var(--phone-right);top:58svh;bottom:calc(var(--phone-bottom) + 64px);width:auto;max-height:none;max-width:none;overflow:auto;background:var(--bg);pointer-events:auto;padding:0}
   .mobile-stage[data-section="home"] .scene-copy{top:58svh;bottom:calc(var(--phone-bottom) + 64px);overflow:auto}
   .mobile-stage:not(.mobile-copy-open) .scene-copy>:not(.nav-shell),.mobile-stage:not(.mobile-copy-open) .project-inspector>:not(.nav-shell){display:none}
@@ -118,7 +118,10 @@ body:not(.field-unavailable) .field-footer{display:none}
   .mobile-stage .nav-shell{position:fixed;left:var(--phone-left);right:var(--phone-right);top:var(--phone-top);bottom:auto;margin:0;gap:4px;background:var(--bg);height:44px}
   .mobile-stage .nav-shell nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:1;gap:4px}
   .mobile-stage .nav-shell nav>a,.mobile-stage .nav-shell nav>button{font-size:10px;letter-spacing:0;justify-content:center;min-height:44px;padding:8px 0}
-  .mobile-stage #mobile-details{display:block;position:absolute;z-index:4;top:calc(var(--phone-top) + 48px);left:50%;transform:translateX(-50%);min-height:44px;min-width:88px;padding:8px 12px;font:11px var(--mono);color:var(--accent);border-bottom:1px solid var(--line)}
+  .mobile-stage #mobile-details{display:block;position:absolute;z-index:4;top:calc(var(--phone-top) + 48px);left:50%;transform:translateX(-50%);height:44px;width:140px;padding:8px 12px;font:11px var(--mono);color:var(--accent);border-bottom:1px solid var(--line)}
+  .mobile-stage #mobile-details[aria-expanded="true"]::before{content:'';display:inline-block;width:6px;height:6px;margin-right:9px;border-left:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg)}
+  .mobile-stage .project-inspector .inspector-top{display:none}
+  .mobile-copy-open .project-inspector>:not(.nav-shell),.mobile-copy-open #scene-summary,.mobile-copy-open .work-hud>.work-view{animation:details-arrive .24s ease-out}
   .mobile-stage .scene-picker{left:var(--phone-left);right:var(--phone-right);bottom:var(--phone-bottom);gap:8px}
   .mobile-stage #welcome-sections{grid-template-columns:repeat(4,minmax(0,1fr))}
   .mobile-stage .scene-picker :is(button,a){min-height:48px;padding:10px 0;display:flex;align-items:center}
@@ -139,7 +142,7 @@ body:not(.field-unavailable) .field-footer{display:none}
 }
 @media(max-width:1000px) and (max-height:500px){
   body.mobile-stage{--stage-top:72px;--stage-bottom:72px}
-  .mobile-stage .nav-shell{right:120px}
+  .mobile-stage .nav-shell{right:168px}
   .mobile-stage #mobile-details{left:auto;right:var(--phone-right);top:var(--phone-top);transform:none}
   .mobile-copy-open .hero-tech{inset:72px auto 80px 0;width:52%;height:calc(100% - 152px)}
   .mobile-copy-open .scene-copy,.mobile-copy-open .project-inspector,.mobile-copy-open[data-section="home"] .scene-copy{left:54%;top:72px;bottom:80px}
@@ -147,3 +150,5 @@ body:not(.field-unavailable) .field-footer{display:none}
 }
 
 .hero-tech:focus-visible{outline:1px solid var(--accent);outline-offset:-6px}.field-unavailable .hero-tech{display:none}
+@keyframes details-arrive{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){.mobile-stage :is(.project-inspector,#scene-summary,.work-view),.mobile-stage .project-inspector>*{animation:none}}

@@ -155,3 +155,36 @@ with the same copy and selection. This is an unresolved capture/presentation
 limitation in this Chrome environment, not proof of a fully checked focus paint
 path. Experimental layering/focus changes were not retained without evidence
 that they solved it. No browser extensions or desktop settings were changed.
+
+## Details flow follow-up
+
+`portfolio-details-flow-20261129-1` addresses the observed two-layer phone flow:
+Details exposed a summary with How it works, followed by both Back to project
+and Close details. Project Details now opens the existing inspector directly.
+One fixed 140 x 44 control becomes Back to model, with a chevron and expanded
+state. Resume, Experience and Contact share this same reading/return behavior.
+
+Heading focus uses preventScroll, and returning restores focus to Details.
+Per-panel scroll positions and selected reading steps survive collapsing;
+queued opening focus is cancelled by close, scene changes or desktop resizing.
+Escape closes reading once without a second Escape navigating to another scene
+or targeting a hidden desktop opener. Dialogs keep their own Escape handling.
+No renderer events or inspection resets are sent by reading toggles.
+
+The canvas reflows smoothly; only reading children animate, keeping fixed phone
+navigation stable. Reduced motion removes both transitions and the reveal.
+Desktop composition and its How it works / Back to project behavior remain.
+
+Native Chrome checks on November 29 covered project opening and return at
+390 x 844, 320 x 568 and 568 x 320; selected Under the hood copy and its scrolled
+position survived reopening. A dragged model retained its orientation after a
+Details round trip. Two Escape presses at 320 x 568 stayed on the project.
+Resume and Experience reading were inspected at 390 x 844, and desktop project
+notes opened and returned with their existing layout. Automated tests exercise
+the shipped disclosure and global keyboard handlers, including stale focus,
+dialog priority, professional scroll state and desktop Escape behavior.
+
+These observations use Chrome responsive viewports and native pointer/keyboard
+input. Physical Safari, multitouch, safe-area insets, screen-reader output and
+GPU frame rate remain unchecked. Existing native CLI sessions and unrelated
+applications were preserved; no linked demo source changed.

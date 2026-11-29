@@ -37,6 +37,25 @@ generated. The panel needs only the classic UI script, so it works if graphics
 or professional imports fail. Without JavaScript, the noscript links and PDF
 remain. Short/narrow viewports scroll the panel internally, not the page.
 
+## Phone reading flow
+
+On enhanced phone layouts, Details opens the project inspector directly rather
+than introducing a summary and a second How it works action. The same 140 x 44
+control becomes Back to model, with a back chevron and an expanded state. The
+desktop-only Back to project row stays hidden on phones. Resume, Experience and
+Contact use the same disclosure around their existing copy.
+
+Opening focuses the reading heading without scrolling the page; returning focuses
+Details. Collapsing preserves the selected article step and each panel's scroll
+position. Reopening restores both. Neither action changes the scene or resets
+manual model orientation. Escape collapses reading once; subsequent Escape does
+not navigate or focus an invisible desktop opener. Open dialogs retain priority.
+Scene changes invalidate queued focus work and update the controlled panel.
+
+Canvas reflow and reading content have short transitions, disabled for reduced
+motion. Only content children animate: transforming the inspector itself would
+move its fixed phone navigation. Desktop notes retain their existing flow.
+
 ## Model inspection
 
 `dist/hero.js` captures pointers only on the canvas. Normal mouse/pen drag

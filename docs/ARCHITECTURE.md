@@ -80,8 +80,13 @@ unchanged; the scripts in `scripts/` generate parts of it ahead of time and
    precession. All nine scenes have distinct idle motion and share slightly
    enlarged model framing, with narrower-screen limits and settled reduced motion.
    Enhanced phone canvases center the actual model with zero vertical offset.
-   `styles.css` reserves a clear central stage without directional buttons. The Details disclosure in `script.js` reflows that canvas above
-   or beside the existing copy; `ResizeObserver` in `hero.js` updates its camera
+   `styles.css` reserves a clear central stage without directional buttons. The
+   Details disclosure in `script.js` opens the project inspector in one action
+   and reflows the canvas above or beside the existing copy. Back to model keeps
+   the reading step, panel scroll and manual orientation. Guarded focus work and
+   Escape handling prevent stale focus or accidental scene changes. Content
+   children animate without transforming the fixed navigation's ancestor.
+   `ResizeObserver` in `hero.js` updates its camera
    and pointer bounds. Desktop camera scale, offsets and composition are unchanged.
 
 6. A missing path gets **`404.html`**, with `404.css` and `404.js` (the

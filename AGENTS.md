@@ -44,3 +44,7 @@
   disclosure: opening it reflows the canvas above/beside the existing copy,
   without a modal or model-covering text. These phone exceptions do not change
   the desktop's content subheader composition.
+- Phone Details opens project notes directly, with one stable Back to model
+  affordance. Preserve the reading step, scroll and model orientation on collapse.
+  Escape must not fall through to hidden desktop controls or scene navigation.
+  Animate inspector children, never its ancestor: transforms relocate fixed nav.
