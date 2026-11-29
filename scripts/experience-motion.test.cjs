@@ -146,19 +146,26 @@ test('welcome particles form once and remain on the name through prolonged idle 
 
 test('portrait desktop framing keeps the bounded Resume geometry inside the view', () => {
   const begin = source.indexOf('  function resize()'), end = source.indexOf('  function change(', begin);
-  for (const [width, height] of [[1024, 1366], [900, 1200], [900, 1000], [1000, 900], [1280, 1024], [390, 844], [1920, 1080]]) {
+  for (const [width, height] of [[1024, 1366], [900, 1200], [900, 1000], [1000, 900], [1280, 1024], [320, 443], [375, 520], [390, 658], [430, 727], [456, 390], [1920, 1080]]) {
     const camera = { aspect: 1, position: { z: 15, set(_x, _y, z) { this.z = z; } }, updateProjectionMatrix() {} };
-    const uniforms = Object.fromEntries(['uRatio', 'uMobile', 'uNameScale', 'uShapeScale', 'uPresentation'].map(key => [key, { value: 0 }]));
+    const uniforms = Object.fromEntries(['uRatio', 'uMobile', 'uNameScale', 'uShapeScale', 'uY', 'uPresentation'].map(key => [key, { value: 0 }]));
     const context = vm.createContext({ Math, canvas: { clientWidth: width, clientHeight: height }, camera, uniforms, renderer: { setSize() {}, getPixelRatio() { return 1; } }, render() {} });
     vm.runInContext(source.slice(begin, end), context); context.resize();
     const compact = uniforms.uMobile.value, scale = (compact ? uniforms.uShapeScale.value : 1) * uniforms.uPresentation.value;
     assert(uniforms.uPresentation.value > 1, 'default model framing is slightly enlarged');
+    if (width < 600) {
+      const worldWidth = 2 * camera.position.z * Math.tan(42 * Math.PI / 360) * camera.aspect;
+      const previousShape = Math.min(.65, worldWidth / 11.5);
+      const previousName = Math.min(.8, worldWidth / 17);
+      assert(uniforms.uShapeScale.value / previousShape > 1.2, 'phone models fill more of their reserved band');
+      assert(uniforms.uNameScale.value / previousName > 1.3, 'phone welcome fills substantially more width');
+    }
     // Conservative career extents, including orbital trails, projected through
     // the actual resize-selected camera and stage scale/offset.
     const depth = camera.position.z - 1.8 * scale;
     const halfHeight = depth * Math.tan(42 * Math.PI / 360);
     assert((4 * scale + (compact ? 0 : 1.4)) / (halfHeight * camera.aspect) < 1, `${width}x${height}: clipped horizontally`);
-    assert((2.7 * scale + (compact ? 2.1 : .5)) / halfHeight < 1, `${width}x${height}: clipped vertically`);
+    assert((2.7 * scale + (compact ? uniforms.uY.value : .5)) / halfHeight < 1, `${width}x${height}: clipped vertically`);
   }
 });
 

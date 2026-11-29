@@ -1,7 +1,7 @@
 const canvas = document.querySelector('.hero-tech'), status = document.getElementById('field-status');
 try {
   const [THREE, { createShapes, createNameShape, hash, interpolateInto }, { default: marks }] = await Promise.all([
-    import('./vendor/three.hero.min.js?v=a8b1155d25'), import('./particle-shapes.js?v=554ab605f8'), import('./tech-marks.js?v=2d5d1716e2'),
+    import('./vendor/three.hero.min.js?v=a8b1155d25'), import('./particle-shapes.js?v=0fa35e5f96'), import('./tech-marks.js?v=2d5d1716e2'),
   ]);
   for (const name of ['csharp', 'dotnet', 'react', 'azure']) {
     const image = document.createElement('img'); image.alt = name === 'csharp' ? 'C#' : name === 'dotnet' ? '.NET' : name === 'react' ? 'React' : 'Azure'; image.width = image.height = 25;
@@ -20,7 +20,7 @@ try {
   try {
     const { createWorkShapes } = await import('./work-shapes.js?v=7ff85e91e6');
     shapes.push(...createWorkShapes(count));
-  } catch { /* Keep the original forms available. */ }
+  } catch {}
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' }); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.debug.onShaderError = () => { throw new Error('Particle shader unavailable'); };
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, .1, 100), geometry = new THREE.BufferGeometry();
@@ -29,13 +29,13 @@ try {
   geometry.setAttribute('aSeed', new THREE.Float32BufferAttribute(Float32Array.from({ length: count }, (_, i) => hash(i, 33)), 1));
   geometry.setAttribute('aCareerNode', new THREE.Float32BufferAttribute(shapes[7]?.careerNodes ?? new Float32Array(count).fill(-1), 1));
   const uniforms = {
-    uTime: { value: 0 }, uMorph: { value: 1 }, uArrival: { value: 0 }, uPointer: { value: new THREE.Vector2(100, 100) }, uForce: { value: 0 },
+    uTime: { value: 0 }, uMorph: { value: 1 }, uArrival: { value: 0 }, uY: { value: 2.1 }, uPointer: { value: new THREE.Vector2(100, 100) }, uForce: { value: 0 },
     uWave: { value: new THREE.Vector3(100, 100, -100) }, uRatio: { value: 1 }, uLight: { value: document.body.classList.contains('light') ? 1 : 0 }, uMotion: { value: 1 }, uMobile: { value: innerWidth < 900 ? 1 : 0 }, uNameScale: { value: 1 }, uShapeScale: { value: 1 }, uSpin: { value: 0 }, uJelly: { value: 0 }, uNameWeight: { value: 1 }, uFlow: { value: 0 }, uFlowWork: { value: 0 },
   };
   const material = new THREE.ShaderMaterial({ uniforms, transparent: true, depthWrite: false, blending: uniforms.uLight.value ? THREE.NormalBlending : THREE.AdditiveBlending,
     vertexShader: `
       attribute vec4 aFrom;attribute vec4 aTo;attribute vec3 aColorFrom;attribute vec3 aColorTo;attribute float aSeed,aCareerNode;
-      uniform float uTime,uMorph,uArrival,uForce,uRatio,uMotion,uMobile,uNameScale,uShapeScale,uSpin,uJelly,uNameWeight,uFlow,uFlowWork,uZoom,uCareerStep,uPresentation;uniform vec2 uPointer,uInspect;uniform vec3 uWave;
+      uniform float uTime,uMorph,uArrival,uForce,uRatio,uMotion,uMobile,uNameScale,uShapeScale,uY,uSpin,uJelly,uNameWeight,uFlow,uFlowWork,uZoom,uCareerStep,uPresentation;uniform vec2 uPointer,uInspect;uniform vec3 uWave;
       varying vec3 vColor;varying float vAlpha;
       mat2 turn(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
       vec3 careerCenter(float n){return n<.5?vec3(-3.1,-1.82,.32):(n<1.5?vec3(-1.05,-.55,-.8):vec3(1.15,.72,.9));}
@@ -143,7 +143,7 @@ try {
         if(part<2.5){p.xz*=1.+sin(jt*1.6)*.04*uJelly;if(part>.5&&part<1.5){float l=max(0.,1.6-p.y);p.x+=sin(l*1.4+jt*.8+atan(p.z,p.x)*2.)*l*.09*uJelly;p.z+=cos(l*1.1+jt*.6)*l*.06*uJelly;}p.y+=sin(jt*.45)*.12*uJelly;}
         p.yz=turn(uInspect.y)*p.yz;p.xz=turn(uInspect.x)*p.xz;
         p*=uZoom*uPresentation;
-        p*=mix(1.,mix(uShapeScale,uNameScale,uNameWeight),uMobile);p.x+=mix(1.4,0.,uMobile);p.y+=mix(.5,2.1,uMobile);
+        p*=mix(1.,mix(uShapeScale,uNameScale,uNameWeight),uMobile);p.x+=mix(1.4,0.,uMobile);p.y+=mix(.5,uY,uMobile);
         float t=uTime*uMotion;p+=vec3(sin(p.y*1.4+t*.45+aSeed*5.),cos(p.x*1.1+t*.3+aSeed*5.),sin(t*.4+p.x))*.035*uMotion;
         vec2 delta=p.xy-uPointer;float influence=exp(-dot(delta,delta)*.65)*uForce*uMotion;p.xy+=vec2(delta.y,-delta.x)*influence*.65;p.z+=influence*1.4;
         float age=uTime-uWave.z;float ring=exp(-pow((length(p.xy-uWave.xy)-age*5.)*1.8,2.))*exp(-max(0.,age)*.8)*step(0.,age)*uMotion;p+=direction*ring*.8;
@@ -171,11 +171,13 @@ try {
     uniforms.uFlowWork.value = id; uniforms.uFlow.value = id ? 1 : 0;
   }
   function resize() {
-    const width = canvas.clientWidth, height = canvas.clientHeight; camera.aspect = width / Math.max(1, height); camera.position.set(0, 0, camera.aspect < 1 ? 18 : 15); camera.updateProjectionMatrix();
+    const width = canvas.clientWidth, height = canvas.clientHeight, phone = width < 600; camera.aspect = width / Math.max(1, height); camera.position.set(0, 0, camera.aspect < 1 ? 18 : 15); camera.updateProjectionMatrix();
     renderer.setSize(width, height, false); uniforms.uRatio.value = renderer.getPixelRatio(); uniforms.uMobile.value = width < 900 || camera.aspect < 1.3 ? 1 : 0;
-    uniforms.uPresentation.value = width < 600 ? 1.08 : 1.12;
+    uniforms.uPresentation.value = phone ? 1.08 : 1.12;
     const worldWidth = 2 * camera.position.z * Math.tan(42 * Math.PI / 360) * camera.aspect;
-    uniforms.uNameScale.value = Math.min(.8, worldWidth / 17); uniforms.uShapeScale.value = Math.min(.65, worldWidth / 11.5); render();
+    uniforms.uY.value = phone && camera.aspect > 1 ? 1 : 2.1;
+    uniforms.uNameScale.value = Math.min(phone ? 1.15 : .8, worldWidth / (phone ? 11.8 : 17));
+    uniforms.uShapeScale.value = Math.min(phone ? camera.aspect > 1 ? .85 : .95 : .65, worldWidth / (phone ? 10.3 : 11.5)); render();
   }
   function change(index, instant = false) {
     if (!Number.isInteger(index) || !shapes[index] || (index === active && !instant)) return;

@@ -78,6 +78,9 @@ unchanged; the scripts in `scripts/` generate parts of it ahead of time and
    Contact uses flow identity 5 for its turning nexus, traveling packets and slow
    precession. All nine scenes have distinct idle motion and share slightly
    enlarged model framing, with narrower-screen limits and settled reduced motion.
+   Phone canvases use larger width-based name/shape limits and a separate
+   landscape vertical offset in `hero.js`; CSS reserves the portrait model band
+   above the copy. Desktop camera scale and offsets retain their existing values.
 
 6. A missing path gets **`404.html`**, with `404.css` and `404.js` (the
    theme applied before paint) as files so the CSP can forbid inline code.

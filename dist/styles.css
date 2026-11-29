@@ -81,12 +81,12 @@ body:not(.field-unavailable) .field-footer{display:none}
    Only the active panel scrolls; the scene and bottom choices stay in place. */
 @media(max-width:600px){
   .particle-stage{--phone-left:max(20px,env(safe-area-inset-left));--phone-right:max(20px,env(safe-area-inset-right));--phone-bottom:max(20px,env(safe-area-inset-bottom))}
-  .hero-tech{height:66svh}
+  .hero-tech{height:78svh}
   .scene-picker{left:var(--phone-left);right:var(--phone-right);bottom:var(--phone-bottom);gap:12px}
   .scene-picker :is(button,a){min-height:48px;padding:10px 0 12px}
   .scene-copy,.project-inspector{left:var(--phone-left);right:var(--phone-right);width:auto;max-width:none;bottom:calc(var(--phone-bottom) + 72px);max-height:none;overflow:auto;overscroll-behavior:contain;pointer-events:auto;background:color-mix(in srgb,var(--bg) 95%,transparent)}
-  .scene-copy{top:38svh}
-  .project-inspector{top:32svh;padding:0}
+  .scene-copy{top:52svh}
+  .project-inspector{top:52svh;padding:0}
   .nav-shell{gap:0;margin-bottom:12px;flex-shrink:0}
   .nav-shell nav{flex:1;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 6px}
   .nav-shell nav>a,.nav-shell nav>button{justify-content:center;font-size:11px;min-height:44px;padding:8px 0}
@@ -99,7 +99,7 @@ body:not(.field-unavailable) .field-footer{display:none}
   body[data-section="home"] .scene-copy h2{font-size:24px}
   #scene-summary>p:last-of-type{font-size:14px;line-height:1.65}
 }
-@media(max-width:359px){.nav-shell nav{grid-template-columns:repeat(2,minmax(0,1fr))}.scene-copy,.project-inspector{top:30svh}}
+@media(max-width:359px){.nav-shell nav{grid-template-columns:repeat(2,minmax(0,1fr))}.scene-copy,.project-inspector{top:46svh}}
 @media(max-width:600px) and (max-height:500px){.hero-tech{height:100%}.scene-copy,.project-inspector{top:max(12px,env(safe-area-inset-top))}}
 /* A phone turned sideways keeps the model beside the copy, not behind it. */
 @media(min-width:601px) and (max-width:1000px) and (max-height:500px){

@@ -5,7 +5,7 @@ responsive device toolbar. The repository started clean at `02ea037`.
 
 ## Changes
 
-- The portrait canvas occupies the upper 66svh of the same particle stage.
+- The portrait canvas occupies the upper 78svh of the same particle stage.
   Its existing resize handler and pointer projection use the actual canvas
   bounds. Copy, section navigation and the bottom pickers remain HTML.
 - Phone margins and bottom controls respect the safe-area environment insets.
@@ -22,7 +22,27 @@ responsive device toolbar. The repository started clean at `02ea037`.
 
 These are responsive extensions in `dist/styles.css` and `dist/work-ui.css`.
 No dependencies, hosting changes, alternate homepage, facts, resume PDF bytes,
-shader behavior, project implementations or save data were changed.
+project implementations or save data were changed.
+
+## Larger phone models follow-up
+
+The `mobile-hero-prominence-20261129-1` correction increases the welcome's
+projected width by approximately 40 percent at representative portrait sizes.
+Phone-specific name and shape limits in `hero.js` fill the available width;
+the tablet and desktop framing is unchanged. Portrait section copy starts at
+52svh (46svh below 360px), leaving the upper stage to the model. Existing
+44/48px touch targets, safe-area margins and bounded copy scrolling remain.
+Landscape lowers the model center and caps its scale separately so the tall
+jellyfish clears the viewport top and bottom choices.
+
+Native Chrome visual checks for this follow-up covered welcome and Resume at
+320 x 568, the tall PELAGIC preview at 375 x 667, welcome/Resume/Experience at
+390 x 844, Contact at 430 x 932, and welcome/PELAGIC at 844 x 390. Touch section selection and small
+Resume copy scrolling were exercised. A regression test projects conservative
+Resume bounds through the actual camera at phone canvas dimensions as well as
+tablet/desktop dimensions, and checks the increased phone scales. This is
+viewport emulation, not physical Safari acceptance. The external receipt records
+the release commit and live checks after the existing Pages workflow.
 
 ## Observed browser checks
 

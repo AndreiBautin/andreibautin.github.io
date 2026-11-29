@@ -75,7 +75,6 @@ export function createShapes(count, seed = 17) {
       for (let scene = 0; scene < 4; scene++) put(scene, i, (a - .5) * 32, (b - .5) * 18, (c - .5) * 14, 3, [.04, .15, .1]);
       continue;
     }
-    // A soft flowing veil frames the HTML name; no particles form its letters.
     const flow = (a - .5) * Math.PI * 2, spread = (b - .5);
     put(0, i, flow * 3, Math.sin(flow * .9) * 2.7 + Math.cos(flow * 1.9) * .7 + spread * .8, Math.cos(flow) * 1.8 + spread * .7, 0, [.24 + d * .18, .52 + d * .2, .5 + d * .22]);
 
