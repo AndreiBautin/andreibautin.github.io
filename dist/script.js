@@ -1,4 +1,21 @@
 // UI and direct project links do not depend on the graphics renderer.
+(() => {
+  const button = document.getElementById('mobile-details');
+  if (!button) return;
+  function show(open) {
+    document.body.classList.toggle('mobile-copy-open', open);
+    button.setAttribute('aria-expanded', String(open));
+    button.textContent = open ? 'Close details' : 'Details';
+  }
+  button.hidden = false;
+  document.body.classList.add('mobile-stage');
+  button.addEventListener('click', () => show(button.getAttribute('aria-expanded') !== 'true'));
+  addEventListener('keydown', event => {
+    if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true' && button.getClientRects().length) {
+      show(false); button.focus({ preventScroll: true }); event.preventDefault();
+    }
+  });
+})();
 const projects = [
   ['index', 'Software engineer', 'Andrei Bautin', '7+ years building enterprise applications with .NET, React, and Azure.', './Andrei_Bautin_Resume.pdf', 'Explore my background'],
   ['terra', 'Procedural planet explorer', 'TERRA', 'Generate a world from a seed, fly through its landscapes, and share the same planet by link.', 'https://andreibautin.github.io/planet-generator/', 'Open TERRA'],

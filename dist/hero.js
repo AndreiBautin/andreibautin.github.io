@@ -171,13 +171,13 @@ try {
     uniforms.uFlowWork.value = id; uniforms.uFlow.value = id ? 1 : 0;
   }
   function resize() {
-    const width = canvas.clientWidth, height = canvas.clientHeight, phone = width < 600; camera.aspect = width / Math.max(1, height); camera.position.set(0, 0, camera.aspect < 1 ? 18 : 15); camera.updateProjectionMatrix();
-    renderer.setSize(width, height, false); uniforms.uRatio.value = renderer.getPixelRatio(); uniforms.uMobile.value = width < 900 || camera.aspect < 1.3 ? 1 : 0;
+    const width = canvas.clientWidth, height = canvas.clientHeight, phone = innerWidth <= 600 || innerWidth <= 1000 && innerHeight <= 500; camera.aspect = width / Math.max(1, height); camera.position.set(0, 0, camera.aspect < 1 ? 18 : 15); camera.updateProjectionMatrix();
+    renderer.setSize(width, height, false); uniforms.uRatio.value = renderer.getPixelRatio(); uniforms.uMobile.value = phone || width < 900 || camera.aspect < 1.3 ? 1 : 0;
     uniforms.uPresentation.value = phone ? 1.08 : 1.12;
     const worldWidth = 2 * camera.position.z * Math.tan(42 * Math.PI / 360) * camera.aspect;
-    uniforms.uY.value = phone && camera.aspect > 1 ? 1 : 2.1;
+    uniforms.uY.value = phone ? 0 : 2.1;
     uniforms.uNameScale.value = Math.min(phone ? 1.15 : .8, worldWidth / (phone ? 11.8 : 17));
-    uniforms.uShapeScale.value = Math.min(phone ? camera.aspect > 1 ? .85 : .95 : .65, worldWidth / (phone ? 10.3 : 11.5)); render();
+    uniforms.uShapeScale.value = Math.min(phone ? camera.aspect < 1 ? 1.25 : .95 : .65, worldWidth / (phone ? 10.3 : 11.5)); render();
   }
   function change(index, instant = false) {
     if (!Number.isInteger(index) || !shapes[index] || (index === active && !instant)) return;
@@ -275,7 +275,7 @@ try {
     else if (direction === 'closer' || direction === 'further') zoom(direction === 'closer' ? -100 : 100);
     else if (direction === 'left' || direction === 'right') rotate(direction === 'left' ? -.3 : .3, 0);
   }));
-  addEventListener('resize', resize); motion.addEventListener('change', resume); document.addEventListener('visibilitychange', resume);
+  new ResizeObserver(resize).observe(canvas); motion.addEventListener('change', resume); document.addEventListener('visibilitychange', resume);
   canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); endDrag(); cancelAnimationFrame(frame); document.body.classList.remove('field-ready'); document.body.classList.add('field-unavailable'); status.textContent = 'Graphics paused. Project links remain available.'; });
   canvas.addEventListener('webglcontextrestored', () => location.reload());
   addEventListener('pagehide', event => { cancelAnimationFrame(frame); if (!event.persisted) { geometry.dispose(); material.dispose(); renderer.dispose(); } }); addEventListener('pageshow', resume);

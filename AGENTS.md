@@ -38,3 +38,8 @@
   controls and a bounded scrolling copy panel. Professional copy children must
   not flex-shrink over one another. Keep the canvas in the upper portrait band
   or beside landscape copy; see docs/MOBILE-REVIEW.md for actual acceptance limits.
+- Enhanced phones now center the model in a clear stage with visible perimeter
+  inspection controls and top section navigation. Details is an accessible
+  disclosure: opening it reflows the canvas above/beside the existing copy,
+  without a modal or model-covering text. These phone exceptions do not change
+  the desktop's keyboard-revealed controls or content subheader composition.

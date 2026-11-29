@@ -144,12 +144,12 @@ test('welcome particles form once and remain on the name through prolonged idle 
   run.tick(1200); assert.equal(run.context.active, 0); assert.equal(run.context.uniforms.uArrival.value, 1);
 });
 
-test('portrait desktop framing keeps the bounded Resume geometry inside the view', () => {
+test('centered phone and desktop framing keeps bounded Resume geometry inside the view', () => {
   const begin = source.indexOf('  function resize()'), end = source.indexOf('  function change(', begin);
-  for (const [width, height] of [[1024, 1366], [900, 1200], [900, 1000], [1000, 900], [1280, 1024], [320, 443], [375, 520], [390, 658], [430, 727], [456, 390], [1920, 1080]]) {
+  for (const [width, height, viewportHeight = height] of [[1024, 1366], [900, 1200], [900, 1000], [1000, 900], [1280, 1024], [320, 328, 568], [375, 427, 667], [390, 604, 844], [430, 692, 932], [844, 246, 390], [568, 176, 320], [320, 164, 568], [1920, 1080]]) {
     const camera = { aspect: 1, position: { z: 15, set(_x, _y, z) { this.z = z; } }, updateProjectionMatrix() {} };
     const uniforms = Object.fromEntries(['uRatio', 'uMobile', 'uNameScale', 'uShapeScale', 'uY', 'uPresentation'].map(key => [key, { value: 0 }]));
-    const context = vm.createContext({ Math, canvas: { clientWidth: width, clientHeight: height }, camera, uniforms, renderer: { setSize() {}, getPixelRatio() { return 1; } }, render() {} });
+    const context = vm.createContext({ Math, innerWidth: width, innerHeight: viewportHeight, canvas: { clientWidth: width, clientHeight: height }, camera, uniforms, renderer: { setSize() {}, getPixelRatio() { return 1; } }, render() {} });
     vm.runInContext(source.slice(begin, end), context); context.resize();
     const compact = uniforms.uMobile.value, scale = (compact ? uniforms.uShapeScale.value : 1) * uniforms.uPresentation.value;
     assert(uniforms.uPresentation.value > 1, 'default model framing is slightly enlarged');
@@ -159,6 +159,7 @@ test('portrait desktop framing keeps the bounded Resume geometry inside the view
       const previousName = Math.min(.8, worldWidth / 17);
       assert(uniforms.uShapeScale.value / previousShape > 1.2, 'phone models fill more of their reserved band');
       assert(uniforms.uNameScale.value / previousName > 1.3, 'phone welcome fills substantially more width');
+      assert.equal(uniforms.uY.value, 0, 'phone model origin is centered, rather than lifted above the copy');
     }
     // Conservative career extents, including orbital trails, projected through
     // the actual resize-selected camera and stage scale/offset.
@@ -231,7 +232,8 @@ function inspection() {
     canvas: { clientHeight: 900, addEventListener(type, fn) { listeners.set(type, fn); }, setPointerCapture(id) { captures.add(id); }, hasPointerCapture(id) { return captures.has(id); }, releasePointerCapture(id) { captures.delete(id); } },
     document: { querySelectorAll() { return ['left', 'right', 'closer', 'further', 'reset'].map(turn => ({ dataset: { turn }, addEventListener(_type, fn) { turns.set(turn, fn); } })); } },
   });
-  const begin = source.indexOf('  let drag = null;'), end = source.indexOf("  addEventListener('resize'", begin);
+  const begin = source.indexOf('  let drag = null;'), end = source.indexOf('  new ResizeObserver', begin);
+  assert(end > begin);
   vm.runInContext(source.slice(begin, end), context);
   const send = (type, extra = {}) => {
     const event = { button: 0, buttons: 1, pointerType: 'mouse', isPrimary: true, pointerId: 1, clientX: 100, clientY: 100, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...extra };

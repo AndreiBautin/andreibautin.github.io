@@ -3,7 +3,7 @@
 Reviewed November 29, 2026 with supported native Chrome controls and its
 responsive device toolbar. The repository started clean at `02ea037`.
 
-## Changes
+## Initial audit and first framing changes
 
 - The portrait canvas occupies the upper 78svh of the same particle stage.
   Its existing resize handler and pointer projection use the actual canvas
@@ -24,7 +24,7 @@ These are responsive extensions in `dist/styles.css` and `dist/work-ui.css`.
 No dependencies, hosting changes, alternate homepage, facts, resume PDF bytes,
 project implementations or save data were changed.
 
-## Larger phone models follow-up
+## Larger phone models follow-up (superseded composition)
 
 The `mobile-hero-prominence-20261129-1` correction increases the welcome's
 projected width by approximately 40 percent at representative portrait sizes.
@@ -43,6 +43,42 @@ Resume bounds through the actual camera at phone canvas dimensions as well as
 tablet/desktop dimensions, and checks the increased phone scales. This is
 viewport emulation, not physical Safari acceptance. The external receipt records
 the release commit and live checks after the existing Pages workflow.
+
+## Current centered phone composition
+
+`mobile-centered-stage-20261129-1` replaces the upper-band composition on
+enhanced phones. The actual particle model sits in a clear central canvas,
+with top section navigation, bottom scene choices, and visible 44px inspection
+controls around its perimeter. Portrait Reset sits below the model; landscape
+Reset moves to the side. This applies to the shared renderer, not just the name.
+
+Details is a native button with `aria-expanded` and labelled controlled regions.
+It reveals the existing readable copy and project/resume/contact actions. The
+canvas reflows above portrait copy or beside landscape copy, rather than being
+covered by text. Only copy scrolls; section and scene navigation remain outside
+it. Escape closes Details and returns focus; a hidden desktop control cannot
+consume the desktop's Escape navigation. Without the enhancement, the previous
+HTML copy and direct links remain available. No modal or focus trap was added.
+
+`styles.css` owns these cross-panel layout adaptations; `work-ui.css` retains
+its module-only selector boundary. A ResizeObserver in `hero.js` updates camera
+framing when the disclosure changes the canvas dimensions. Phone model origins
+are centered, while desktop framing and interaction presentation stay unchanged.
+
+Observed with native Chrome viewport controls: 320 x 568 welcome and knowledge
+model, professional Details, touch navigation; 390 x 844 PELAGIC, Resume and
+Contact, Details opening/closing, visible touch zoom and Reset; 844 x 390
+professional stage and separate copy; 568 x 320 PELAGIC with Details both closed
+and open. The final portrait PELAGIC and small landscape layout were rechecked
+after the control placement corrections. The desktop companion occluded some
+left-edge regions; it was preserved. Physical Safari, real safe-area insets,
+multitouch and device performance remain unchecked. Existing keyboard,
+reduced-motion, fallback and module-boundary checks remain in the full gate.
+
+Regression tests exercise disclosure state, Escape handling across phone and
+desktop visibility, centered phone camera bounds at actual stage dimensions,
+and the existing rotation/zoom controls. Release evidence belongs in the
+external receipt after Pages and exact-live smoke verification.
 
 ## Observed browser checks
 

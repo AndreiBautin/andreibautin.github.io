@@ -35,7 +35,7 @@ module.exports = [
   // A class the stylesheet styles but no page or script uses is dead weight
   // on the critical path, and a sign of a renamed class whose styles were left behind.
   ['unused css', (c) => {
-    for (const [sheet, users] of [['styles.css', ['index.html', 'script.js', 'hero.js']], ['404.css', ['404.html', '404.js']]]) {
+    for (const [sheet, users] of [['styles.css', ['index.html', 'script.js', 'hero.js', 'work-ui.js']], ['404.css', ['404.html', '404.js']]]) {
       const css = c.read('dist/' + sheet).replace(/\/\*[\s\S]*?\*\//g, '');
       const preludes = [...css.matchAll(/(?:^|[{};])([^{};]+)\{/g)].map((m) => m[1]).filter((p) => !p.trim().startsWith('@'));
       const classes = new Set(preludes.flatMap((p) => [...p.matchAll(/\.(-?[a-zA-Z_][\w-]*)/g)].map((m) => m[1])));
