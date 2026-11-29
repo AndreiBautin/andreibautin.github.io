@@ -142,7 +142,7 @@ body:not(.field-unavailable) .field-footer{display:none}
   .mobile-stage [data-turn="further"]::after{content:"-"}
   .mobile-stage [data-turn="left"]::after,.mobile-stage [data-turn="right"]::after{content:"";width:9px;height:9px;border-top:1px solid currentColor;border-right:1px solid currentColor;transform:rotate(45deg)}
   .mobile-stage [data-turn="left"]::after{transform:rotate(-135deg)}
-  .mobile-stage [data-turn="reset"]{left:50%;bottom:calc(var(--stage-bottom) - 44px);transform:translateX(-50%)}
+  .mobile-stage [data-turn="reset"]{left:50%;bottom:max(calc(var(--stage-bottom) - 44px),calc(var(--phone-bottom) + 60px));transform:translateX(-50%)}
   .mobile-stage .model-controls [data-turn="reset"]::after{content:"Reset";font-size:9px}
   .mobile-stage .scene-actions{flex-wrap:wrap;gap:16px;margin-top:8px}
   .mobile-stage .scene-actions :is(a,button),.mobile-stage .detail-steps button,.mobile-stage .inspector-top button{min-height:44px}
