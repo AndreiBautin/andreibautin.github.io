@@ -1,5 +1,11 @@
 # Welcome
 
+Home keeps the 3D name as its only visible name. The supporting heading is
+Software Engineer, followed by: Enterprise engineering and interactive 3D
+experiences. This describes the existing professional work and three demos.
+The clipped accessible name stays available to assistive technology. Native
+Chrome review on November 29 checked desktop, 390 x 844 and 320 x 568 framing.
+
 The home screen holds the particle name after one brief formation. Its short
 introduction and four choices remain visible until the visitor selects a section.
 There is no timed tour, countdown, Skip or Replay control.

@@ -122,7 +122,7 @@ test('welcome context responds to focused choices without navigating or starting
   assert.equal(f.ids.get('scene-title').textContent, 'Engineering in practice');
   assert.equal(f.scenes.length, before); assert.equal(f.location.hash, '');
   f.ids.get('welcome-experience').emit('blur');
-  assert.equal(f.ids.get('scene-title').textContent, 'Andrei Bautin');
+  assert.equal(f.ids.get('scene-title').textContent, 'Software Engineer');
   f.ids.get('welcome-projects').emit('pointerenter');
   assert.equal(f.ids.get('scene-title').textContent, 'Independent experiments');
   f.buttons[2].emit('click'); f.ids.get('welcome-projects').emit('pointerleave');
