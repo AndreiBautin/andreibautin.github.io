@@ -8,14 +8,14 @@ shared worlds, cloud saves, or cross-device sync.
 
 ## NACRE
 
-One editable sculpture combines slime, clay, and ice. Drop, launch, crush,
-slice, heat, and freeze pass the sculpture to the API, which returns changed
-particles, bonds, velocities, and temperature. WebGPU renders the continuous
-surface while a bounded browser solver advances gravity and contact between
-commands. Undo restores the prior state; local saves retain material and damage.
-Legacy scenes and archive data remain in the source app.
+Slime, Clay and Ice have independent saved workspaces. Equip Sculpt, Knife,
+Fireball or Frost, then use the tool directly on the material. Knife strokes and
+aimed thermal impacts pass bounded geometry to a stateless API; WebGPU renders
+the continuous surface while a browser solver advances gravity and contact.
+Each material retains its own local edits and in-session Undo history. The old
+mixed sculpture key, API and archive remain preserved in the source app.
 
-Main `a980f5b7f52ae8609ad81ea9682984dc3b47ea08` passed the full gate with
+The previous mixed revision `a980f5b7f52ae8609ad81ea9682984dc3b47ea08` passed the full gate with
 185 tests and native GPU readback. The public deployment was checked in native
 Chrome: a running mixed sculpture, a visible slice, Undo, and a second slice
 retained after refresh. The anonymous live API also returned changed bonds for
