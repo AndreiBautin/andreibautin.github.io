@@ -47,3 +47,7 @@
   These phone exceptions do not change desktop composition. Preserve reading
   step, scroll and model orientation on a project notes round trip. Never
   transform the inspector ancestor: transforms relocate its fixed phone nav.
+- Resume milestone captions stay mounted in a shared grid cell. Toggle the
+  selected layer and ARIA synchronously with model emphasis; do not queue text
+  replacements. Reserve the longest caption, respect reduced motion and keep
+  one outer phone reading scrollbar when content cannot fit; never clip facts.

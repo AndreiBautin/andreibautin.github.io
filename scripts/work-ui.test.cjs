@@ -358,6 +358,32 @@ test('career offers three selectable milestones in a bottom scene picker and the
   dispose();
 });
 
+test('resume text layers stay mounted and rapid selection exposes only the latest milestone', () => {
+  const f = fixture(), emphasized = [];
+  f.win.addEventListener('portfolio:career-step', event => emphasized.push(event.detail.index));
+  const mounted = ui.mountWorkUI(f.doc); f.send('career');
+  const detail = f.view('career').all(e => e.getAttribute('role') === 'tabpanel')[0];
+  const layers = [...detail.children];
+  const steps = f.byClass('work-milestones')[0].all(e => e.getAttribute('role') === 'tab');
+  assert.equal(layers.length, 3);
+  layers.forEach((copy, i) => assert.equal(copy.textContent, ui.CONTENT.career.milestones[i].slice(1).join('')));
+  for (const index of [2, 1, 0, 2, 0, 1, 2]) {
+    steps[index].fire('click');
+    assert.deepEqual(detail.children, layers, 'switches do not rebuild or delay factual text');
+    assert.deepEqual(layers.map(copy => copy.getAttribute('aria-hidden')), layers.map((_, at) => String(at !== index)));
+    assert.equal(layers.filter(copy => copy.classList.contains('work-copy-active')).length, 1);
+    assert.equal(detail.getAttribute('aria-labelledby'), steps[index].id);
+    assert.equal(emphasized.at(-1), index, 'model emphasis and visible text share the same selection');
+  }
+  steps[2].fire('keydown', { key: 'Home' });
+  assert.equal(f.doc.activeElement, steps[0]);
+  assert.equal(layers[0].getAttribute('aria-hidden'), 'false');
+  f.send('contact'); f.send('career');
+  assert.equal(layers[0].getAttribute('aria-hidden'), 'false');
+  mounted.dispose(); steps[2].fire('click');
+  assert.equal(layers[0].getAttribute('aria-hidden'), 'false', 'disposed controls cannot change a later scene');
+});
+
 test('the milestone row sits outside the scrolling HUD and shows only for career', () => {
   const f = fixture();
   const { dispose } = ui.mountWorkUI(f.doc);
@@ -381,6 +407,19 @@ test('the milestone row sits outside the scrolling HUD and shows only for career
   assert.equal(row.parentElement, null);
   assert.equal(f.doc.activeElement, f.picker, 'focus inside the row is restored');
   assert(!f.body.classList.contains('work-view'));
+});
+
+test('resume reserves caption space, respects reduced motion and keeps one phone scroll owner', () => {
+  assert.match(css, /\.work-detail-stack\{display:grid\}/);
+  assert.match(css, /\.work-copy-step\{grid-area:1\/1;/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\.work-copy-step\{transition:none\}/);
+  const layout = fs.readFileSync(path.join(ROOT, 'dist/styles.css'), 'utf8');
+  const outer = layout.match(/\.mobile-stage \.work-hud-milestones\{([^}]+)\}/)[1];
+  const inner = layout.match(/\.mobile-stage \.work-hud-milestones>\.work-view\{([^}]+)\}/)[1];
+  assert.match(outer, /overflow:auto/);
+  assert.match(inner, /overflow:visible/);
+  assert.match(inner, /max-height:none/);
+  assert(!/overflow:(hidden|clip)|scrollbar-width:none/.test(outer + inner), 'overflow must remain reachable instead of being masked');
 });
 
 test('re-entering Resume keeps the selected milestone and re-announces its index', () => {

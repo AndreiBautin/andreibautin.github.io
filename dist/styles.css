@@ -135,6 +135,14 @@ body:not(.field-unavailable) .field-footer{display:none}
   .mobile-stage .work-lede,.mobile-stage .work-detail{font-size:14px;line-height:1.65}
   .mobile-stage .work-step,.mobile-stage .work-link,.mobile-stage .work-copy{min-height:44px;display:inline-flex;align-items:center}
   .mobile-stage .work-steps{gap:0 14px}
+  /* Reserve the tallest resume caption. One outer region can scroll on short
+     screens; never add a nested scroller to the changing text. */
+  .mobile-stage[data-section="resume"]{--copy-top:min(60svh,calc(100svh - 264px))}
+  .mobile-stage .work-hud-milestones{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--muted) transparent;gap:0;scroll-padding-block:8px}
+  .mobile-stage .work-hud-milestones>.work-view{flex:0 0 auto;max-height:none;overflow:visible}
+  .mobile-stage .work-hud-milestones .work-eyebrow{display:none}
+  .mobile-stage .work-hud-milestones .work-title{font-size:18px;margin-bottom:4px}
+  .mobile-stage .work-hud-milestones .work-detail{padding-top:8px}
 }
 @media(max-width:1000px) and (max-height:500px){
   body.mobile-stage{--stage-top:72px;--stage-bottom:72px}

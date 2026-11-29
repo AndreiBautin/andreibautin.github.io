@@ -237,12 +237,22 @@ export function mountWorkUI(root = document) {
       });
       section.append(sw.wrap, actions([resumeLink(), contactButton()]));
     } else if (key === 'career') {
+      const copies = data.milestones.map(([, what, text]) => {
+        const copy = attrs(el('div', 'work-copy-step work-career-copy'), { 'aria-hidden': 'true' });
+        copy.append(el('strong', 'work-detail-title', what), el('p', null, text));
+        return copy;
+      });
       const sw = switcher(id, 'Career milestones', data.milestones, {
         label(button, [when, what]) { button.append(el('span', null, when), el('small', null, what)); },
         detail(node, item) {
-          const [, what, text] = item;
-          node.textContent = ''; node.append(el('strong', 'work-detail-title', what), el('p', null, text));
-          emphasize(data.milestones.indexOf(item));
+          if (!node.classList.contains('work-detail-stack')) { node.classList.add('work-detail-stack'); node.append(...copies); }
+          const index = data.milestones.indexOf(item);
+          copies.forEach((copy, at) => {
+            const active = at === index;
+            copy.classList.toggle('work-copy-active', active);
+            copy.setAttribute('aria-hidden', String(!active));
+          });
+          emphasize(index);
         },
       }, true);
       career = sw;

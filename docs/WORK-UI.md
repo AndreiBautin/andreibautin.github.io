@@ -84,6 +84,22 @@ motion switches immediately.
 The outer work view owns scrolling on constrained screens; the switcher and
 detail never create a second scrollbar when changing steps.
 
+Resume milestones also keep three factual text layers in one grid cell rather
+than rebuilding the paragraph. A 320ms opacity transition with 3px settling
+motion accompanies the existing synchronous `portfolio:career-step` emphasis.
+Selection and ARIA state update immediately; CSS interpolates interrupted
+transitions to the latest choice, with no timer or queued content replacement.
+Only the selected layer is exposed to assistive technology. Reduced motion
+removes the fade and settling motion. Roving focus stays on the milestone row.
+
+The grid reserves the longest caption so the heading and actions do not jump
+between milestones. Phone Resume gets slightly more reading room and omits its
+redundant Resume eyebrow. Its HUD is the sole scroll owner; the inner work view
+uses natural height and visible overflow. At the reviewed 390 x 844 viewport,
+all three captions and the PDF/contact actions fit without a scrollbar. Small
+phones and short landscape views retain one thin outer reading scrollbar;
+no facts are truncated, and the bottom milestone row stays outside that region.
+
 Copy email reports success only after `navigator.clipboard.writeText`
 resolves. On rejection or a missing API it selects the address and says how
 to copy it; without selection support it names the address. A late answer
@@ -100,6 +116,10 @@ against a small fake DOM: mount/dispose, synchronous event state, focus
 policy, roving keys, Escape/back, the main-page veto, factual content,
 clipboard success/denied/missing/stale/disposed, and CSS scope.
 
-Not verified here: real browser layout, contrast over the live particles,
-screen-reader output and the mobile internal scroll. Those need a browser
-review after main integrates the markup.
+The November 29 Resume follow-up reviewed native Chrome switching at 390 x 844,
+320 x 568, 568 x 320 and desktop, including rapid selection and Home/End keys.
+Small-phone scrolling reached the complete senior caption and PDF/contact
+actions. Tests also cover retained node identity, latest selected text/ARIA,
+matching model events, re-entry/disposal and the single scroll-owner CSS contract.
+Physical Safari, real multitouch, screen-reader output, physical safe areas and
+GPU frame rate remain unchecked. See MOBILE-REVIEW.md for browser evidence.

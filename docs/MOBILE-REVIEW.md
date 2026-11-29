@@ -218,3 +218,35 @@ No top toggle or replacement appeared in these views. Long copy still needs
 internal scrolling, especially on the smallest phone. Physical Safari, real
 multitouch, screen-reader output, notch behavior and GPU frame rate remain
 unchecked. Native CLI sessions, Matrix layout and VideoPlayer were untouched.
+
+## Resume milestone transition follow-up
+
+`portfolio-resume-transitions-20261129-1` inspected all three live milestones.
+At 390 x 844, June 2019 and September 2024 overflowed the outer career work view,
+with PDF/contact actions below the fold; the short degree caption fit. The
+switcher itself did not own a separate scrollbar. Its career callback rebuilt
+the text on every selection, causing the abrupt replacement.
+
+Career text now uses persistent, overlapping grid layers with a restrained
+320ms crossfade and 3px settling motion. The same selection immediately updates
+ARIA and the model's existing milestone emphasis. No delayed content writes or
+animation queue can restore an earlier stage. The tallest caption reserves space,
+keeping headings and actions steady; reduced motion switches immediately.
+
+Phone Resume reclaims the repeated eyebrow and slightly enlarges the reading
+area. Its HUD owns any necessary scrolling, with natural-height inner content.
+At 390 x 844, the full senior caption and actions fit without scrolling. At
+320 x 568 and 568 x 320, content retains one thin outer scrollbar rather than
+being clipped or squeezed over the model. Native scrolling reached the final
+senior-role sentence and PDF/contact actions. The model, top section navigation
+and bottom milestone choices stay separate from the reading region.
+
+Native Chrome review covered all stages at typical portrait size, rapid taps
+ending on the correct senior caption/node, small-phone full-content scrolling,
+landscape switching with Home, and desktop Home/End switching. A capture during
+landscape switching showed outgoing and incoming text fading in the same space.
+Desktop layout and direct model input were retained without renderer changes.
+The previously documented intermittent Chrome keyboard capture omission remains
+a limitation; physical Safari/multitouch, screen-reader output, physical insets
+and frame rate were not certified. Native CLI sessions, Matrix layout and
+VideoPlayer jobs were preserved.
