@@ -57,3 +57,27 @@ body.work-view .scene-copy,body.work-view #projects{display:none}
 }
 @media(max-height:640px){.work-hud{top:28px;bottom:118px;max-height:none}}
 @media(max-width:600px) and (max-height:640px){.work-hud{top:28px;bottom:108px}}
+
+/* Keep real text flow inside the phone HUD instead of shrinking its children
+   over one another. The bottom scene-picker remains outside this scroll area. */
+@media(max-width:600px){
+  .work-hud{left:var(--phone-left);right:var(--phone-right);top:32svh;bottom:calc(var(--phone-bottom) + 72px);max-height:none;justify-content:flex-start;gap:8px}
+  .work-head{flex-shrink:0;background:var(--bg)}
+  .work-hud>.work-view{flex:1 1 auto;scroll-padding-block:12px;padding:8px 0 16px;background:color-mix(in srgb,var(--bg) 95%,transparent)}
+  .work-hud>.work-view>*{flex-shrink:0}
+  .work-title{font-size:20px}
+  .work-lede,.work-detail{font-size:14px;line-height:1.65}
+  .work-step,.work-link{min-height:44px;display:inline-flex;align-items:center;font-size:12px;padding-block:8px}
+  .work-steps{gap:0 14px}
+  .work-actions{gap:4px 20px}
+  .work-copy{padding-inline:12px}
+  .work-email{font-size:18px;min-height:44px;display:flex;align-items:center}
+}
+@media(max-width:600px) and (max-height:500px){.work-hud{top:max(12px,env(safe-area-inset-top))}}
+@media(min-width:601px) and (max-width:1000px) and (max-height:500px){
+  .work-hud{left:max(20px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));bottom:88px;width:44vw;min-width:0;max-height:none;justify-content:flex-start;gap:8px}
+  .work-head{flex-shrink:0}
+  .work-hud>.work-view{flex:1 1 auto}
+  .work-hud>.work-view>*{flex-shrink:0}
+  .work-step,.work-link{min-height:44px;display:inline-flex;align-items:center}
+}

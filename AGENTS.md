@@ -34,3 +34,7 @@
   professional shader flow, pause when hidden and settle with reduced motion.
 - Every model has visible idle motion, including Contact flow 5. Keep motion gated
   through transitions and reduced motion; base enlargement must preserve framing.
+- Phone layouts retain one stage: safe-area-aware bottom choices, touch-sized
+  controls and a bounded scrolling copy panel. Professional copy children must
+  not flex-shrink over one another. Keep the canvas in the upper portrait band
+  or beside landscape copy; see docs/MOBILE-REVIEW.md for actual acceptance limits.

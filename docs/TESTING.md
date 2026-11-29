@@ -1,5 +1,9 @@
 # Testing
 
+The [November 29 mobile review](MOBILE-REVIEW.md) records the actual responsive
+viewport checks and their limits. Layout acceptance uses supported native
+browser controls; existing unit checks do not establish physical iPhone behavior.
+
 Welcome regressions execute the shipped UI and optional loader: idle and late
 readiness keep the name and URL unchanged, no tour is imported or scheduled,
 background opens Resume with native PDF fallback and modifier behavior, and

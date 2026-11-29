@@ -1,0 +1,67 @@
+# Mobile portfolio review
+
+Reviewed November 29, 2026 with supported native Chrome controls and its
+responsive device toolbar. The repository started clean at `02ea037`.
+
+## Changes
+
+- The portrait canvas occupies the upper 66svh of the same particle stage.
+  Its existing resize handler and pointer projection use the actual canvas
+  bounds. Copy, section navigation and the bottom pickers remain HTML.
+- Phone margins and bottom controls respect the safe-area environment insets.
+  Primary scene choices have a 48px minimum height; section navigation,
+  detail steps, actions and professional links have 44px minimum heights.
+  The narrowest header wraps its four section links into two rows.
+- Experience text keeps its natural height inside a larger scrolling panel.
+  Its children cannot flex-shrink over one another. Only that panel scrolls;
+  section navigation and the bottom experience choices remain accessible.
+- Short landscape viewports put the canvas beside the active copy. Project
+  preview images retain their aspect ratio, and detail panels remain in-stage.
+- NACRE's summary and engineering copy describe the current Move, Sculpt,
+  Knife and Smooth tools rather than the removed fire/frost toolbar.
+
+These are responsive extensions in `dist/styles.css` and `dist/work-ui.css`.
+No dependencies, hosting changes, alternate homepage, facts, resume PDF bytes,
+shader behavior, project implementations or save data were changed.
+
+## Observed browser checks
+
+| Viewport | Checks |
+| --- | --- |
+| 320 x 568 | Welcome copy and four choices; narrow experience navigation and bounded text panel. |
+| 375 x 667 | Experience problem/contribution switching, scrolling through the complete detail and action links, replication, all three project choices and preview images. |
+| 390 x 844 | Portrait section navigation, professional work, payments, welcome choices and model/copy separation. |
+| 430 x 932 | Contact email/link wrapping, Resume, and touch selection of the September 2024 milestone. |
+| 844 x 390 | Short landscape experience layout; copy and the model use separate columns. |
+
+No horizontal content overflow was apparent in the inspected portfolio views.
+This is a visual observation, not a DOM geometry assertion. Longer details need
+vertical scrolling inside their bounded panel, especially on the smallest phone.
+
+Public TERRA, NACRE and PELAGIC entry points were inspected at 375 x 667.
+TERRA loaded a generated planet and its controls. NACRE rendered the existing
+saved clay and tool/material controls; that saved sculpture sits partly beyond
+the narrow camera view. PELAGIC rendered its three animals and controls. These
+were entry checks, not full mobile playthroughs. Existing app tabs were reused
+and no sculpture, character or world edits were made for this audit.
+
+## Validation and limits
+
+Run `npm run stamp` and the full `npm run verify` gate before committing, then
+use the existing Pages workflow and `scripts/smoke.cjs` to establish what is live.
+The exact commit, gate result, Pages run and final live readback belong in the
+external receipt `mobile-portfolio-review-20261129-1` after publication.
+
+Chrome viewport emulation does not certify Safari, a physical iPhone GPU,
+frame rate, pinch gestures, browser toolbar changes, notches or the native PDF
+viewer. Safe-area CSS was reviewed; physical inset behavior was not observed.
+Existing automated reduced-motion, fallback and keyboard checks remain in the
+gate; no new physical screen-reader or reduced-motion browser run is claimed.
+The desktop companion sometimes overlapped part of a screenshot and is not
+part of the webpage. Linked applications retain their own mobile framing and
+performance limitations; this correction does not change those repositories.
+
+Claude and Grok's existing native CLI sessions were preserved. Their current
+launcher has no supported in-place task handoff available here; it would require
+restarting them, which this request excludes. No substitute provider sessions
+or log interfaces were launched.
