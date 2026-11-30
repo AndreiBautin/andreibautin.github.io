@@ -23,8 +23,8 @@
   particle models support direct drag and canvas-focused keyboard inspection.
 - Home uses the same thin-rule scene-picker as Projects and Experience. Keep
   captions unboxed and resume milestones compact; models are the visual focus.
-- Home's visible supporting heading is Software Engineer, followed by a factual
-  portfolio line. Keep the accessible clipped name; do not repeat it visibly
+- Home's visible supporting heading is Software Engineer, followed by the career
+  bio. Keep the accessible clipped name; do not repeat it visibly
   beneath the 3D name.
 - All particle models, including the Home name, support normal drag, pinch and wheel
   inspection. Home has no header branding, role/location label or theme toggle;

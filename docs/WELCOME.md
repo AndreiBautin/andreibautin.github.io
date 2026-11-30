@@ -1,8 +1,8 @@
 # Welcome
 
 Home keeps the 3D name as its only visible name. The supporting heading is
-Software Engineer, followed by: Enterprise engineering and interactive 3D
-experiences. This describes the existing professional work and three demos.
+Software Engineer, followed by the career bio: 7+ years building enterprise
+applications with .NET, React, and Azure.
 The clipped accessible name stays available to assistive technology. Native
 Chrome review on November 29 checked desktop, 390 x 844 and 320 x 568 framing.
 
