@@ -89,6 +89,11 @@ unchanged; the scripts in `scripts/` generate parts of it ahead of time and
    captions, resume and contact actions remain directly available in their panels.
    `ResizeObserver` in `hero.js` updates its camera
    and pointer bounds. Desktop camera scale, offsets and composition are unchanged.
+   Enhanced phones pin both Home's choices and the interior section navigation
+   to the same bottom safe-area row, with scene choices above it. Experience
+   reserves a larger reading budget; short screens retain one accessible outer
+   scrollbar rather than clipping facts. See `docs/MOBILE-REVIEW.md` for computed
+   geometry and the current native/device acceptance limitations.
 
 6. A missing path gets **`404.html`**, with `404.css` and `404.js` (the
    theme applied before paint) as files so the CSP can forbid inline code.

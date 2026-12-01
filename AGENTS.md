@@ -30,7 +30,9 @@
   inspection. Home has no header branding, role/location label or theme toggle;
   retain four bottom section choices. Interior sections share a compact content
   subheader with a back arrow and Resume/Experience/Projects/Contact navigation;
-  keep it above the copy, never fixed in the screen corners.
+  keep it above the copy on desktop, never fixed in the screen corners.
+  On enhanced phones the section choices stay in the same bottom safe-area row
+  on Home and every interior section; scene/milestone choices sit directly above.
 - Avoid persistent interaction instructions and footer contact shortcuts. The
   focusable canvas has screen-reader instructions and arrow/zoom/reset keys;
   do not restore visible directional turn buttons.

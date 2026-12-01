@@ -250,3 +250,71 @@ The previously documented intermittent Chrome keyboard capture omission remains
 a limitation; physical Safari/multitouch, screen-reader output, physical insets
 and frame rate were not certified. Native CLI sessions, Matrix layout and
 VideoPlayer jobs were preserved.
+
+## Stable bottom section navigation and Experience reading
+
+`portfolio-mobile-stable-nav-20261201-1` addresses two phone complaints: the
+four section choices started in Home's bottom row and then jumped to a fixed
+top row inside Resume, Experience, Projects and Contact, and Experience needed
+awkward scrolling.
+
+Diagnosis from the shipped CSS: enhanced phones pinned `#section-navigation`
+with `position:fixed;top:var(--phone-top)` once a section opened, while Home
+showed `#welcome-sections` at `bottom:var(--phone-bottom)`. Experience reused
+the generic reading area (`min(68svh, 100svh - 224px)` to 80px from the bottom),
+about 190px on a 390 x 844 phone, for roughly 400px of eyebrow, title, lede,
+Problem / My contribution / Outcome steps (with the reserved tallest step) and
+actions.
+
+Phone changes, all inside the existing enhanced-phone media blocks of
+`dist/styles.css` (desktop rules are unchanged):
+
+- One 48px section row owns the bottom safe-area position in every state. Home
+  keeps its four welcome choices there; interiors place the existing shared
+  section navigation (back arrow plus Resume / Experience / Projects /
+  Contact) in the same row, with the same uppercase mono thin-rule look and the
+  current section marked in the accent colour. There is no top navigation row
+  and no duplicate. The back arrow occupies the row's leading 44px, so interior
+  labels sit slightly right of Home's; the row's height and position match.
+- Interior scene choices (projects, experience tabs, resume milestones) sit
+  directly above that row. Reading areas end above them.
+- Without a top row, the model stage starts at the top safe area. Resume,
+  Projects and Contact keep exactly their previous reading height and gain 8px
+  of model height.
+- Experience gets a 400px reading budget beside a smaller model that still
+  takes about a third of the screen. It also gets slightly tighter margins and
+  1.55 line height at the same 14px text. On typical 390-430px phones the
+  longest case study is estimated to fit without scrolling. Smaller phones
+  keep the model floor, and the single outer work view scrolls. No text is
+  hidden, clipped or shrunk, and no scrollbar is masked.
+- Landscape phones keep the model beside the copy, with the same bottom section
+  row and the scene row above it.
+
+Computed from the shipped variables (no safe-area insets), model height and
+reading height in px:
+
+| Viewport | Home | Projects | Resume | Experience (before → after reading) |
+| --- | --- | --- | --- | --- |
+| 320 x 568 | 312 / 144 | 264 / 144 | 224 / 184 | 177 / 144 → 231 |
+| 375 x 667 | 411 / 144 | 363 / 144 | 320 / 187 | 211 / 144 → 296 |
+| 390 x 844 | 542 / 190 | 494 / 190 | 426 / 258 | 284 / 190 → 400 |
+| 430 x 932 | 602 / 218 | 554 / 218 | 479 / 293 | 372 / 218 → 400 |
+
+`scripts/mobile-layout.test.cjs` evaluates these custom properties at five
+phone sizes, with and without notch insets. It checks:
+
+- the shared bottom row and the scene row above it;
+- that reading never overlaps the scene choices;
+- the Experience budget and model floor;
+- unchanged reading space for the other sections;
+- the landscape row;
+- that desktop rules do not use the new phone variables.
+
+Limits: supported native browser access was unavailable: the desktop control
+tool reported GetCursorPos access denied. No substitute GUI harness was used.
+Whether the longest Experience case study fits in 400px is a text-metric
+estimate (about 49 characters per 14px line at 358px), not a measured render.
+The back arrow's horizontal offset relative to Home's labels has also not been
+viewed. Physical Safari, real insets, multitouch, screen-reader order (the
+section navigation stays first in the DOM, before the copy) and frame rate
+remain unchecked.
