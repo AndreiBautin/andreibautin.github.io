@@ -1,5 +1,9 @@
 # Portfolio decisions
 
+- Career milestones and Experience case-study stages show their content without
+  persistent PDF/Contact action rows. Download and contact actions belong to
+  Contact; preserve the approved PDF and Home's native Resume-link fallback.
+
 - Phone navigation is a hierarchy with one bottom row, never stacked rows.
   Home shows main sections; interiors show only their scene/milestone choices;
   project notes replace the project choices with their three reading steps.

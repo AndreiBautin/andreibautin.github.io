@@ -1,5 +1,13 @@
 # Mobile portfolio review
 
+## Current refinement: focused career and case-study stages
+
+The repeated PDF/Contact action rows are removed from Career milestones and
+Experience cases. Stage changes now show only their own factual content and
+navigation. Contact retains the approved PDF download, email, copy and profile
+links, and Home's native Resume PDF fallback remains. Regression tests protect
+the uncluttered stage content and the dedicated Contact destination.
+
 ## Current correction: one contextual row and parent-level Back
 
 User feedback supersedes the stacked main/scene rows below. Phones now expose

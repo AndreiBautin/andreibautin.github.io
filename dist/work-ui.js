@@ -175,7 +175,6 @@ export function mountWorkUI(root = document) {
 
   const actions = (items) => { const row = el('div', 'work-actions'); row.append(...items); return row; };
   const resumeLink = () => link('work-link', RESUME, 'Resume (PDF)');
-  const contactButton = () => { const b = attrs(el('button', 'work-link', 'Contact'), { type: 'button' }); s.on(b, 'click', () => navigate('contact', 'title')); return b; };
 
   const art = (key) => {
     const svg = attrs(doc.createElementNS(SVG, 'svg'), { viewBox: '0 0 240 76', class: 'work-art', 'aria-hidden': 'true', focusable: 'false' });
@@ -237,7 +236,7 @@ export function mountWorkUI(root = document) {
           });
         },
       });
-      section.append(sw.wrap, actions([resumeLink(), contactButton()]));
+      section.append(sw.wrap);
     } else if (key === 'career') {
       const copies = data.milestones.map(([, what, text]) => {
         const copy = attrs(el('div', 'work-copy-step work-career-copy'), { 'aria-hidden': 'true' });
@@ -259,7 +258,7 @@ export function mountWorkUI(root = document) {
       }, true);
       career = sw;
       sw.row.hidden = true;
-      section.append(sw.wrap, actions([attrs(link('work-link work-primary', RESUME, 'Download resume (PDF)'), { type: 'application/pdf' }), contactButton()]));
+      section.append(sw.wrap);
     } else {
       const email = link('work-email', `mailto:${EMAIL}`, EMAIL);
       const copy = attrs(el('button', 'work-link work-copy', 'Copy email'), { type: 'button' });

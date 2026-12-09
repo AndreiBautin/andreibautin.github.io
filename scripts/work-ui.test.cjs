@@ -322,18 +322,15 @@ test('work views carry short factual copy, a three-step switcher and an abstract
     assert.equal(svg.getAttribute('aria-hidden'), 'true');
     assert(svg.all((e) => e.tagName === 'TEXT').length === 0, 'diagrams carry no text or numbers');
     assert(v.all((e) => e.tagName === 'P').length <= 3);
-    assert(v.all((e) => e.getAttribute('href') === './Andrei_Bautin_Resume.pdf').length === 1);
-    const contact = v.all((e) => e.tagName === 'BUTTON' && e.textContent === 'Contact')[0];
-    contact.fire('click');
-    assert.equal(f.panel.getAttribute('data-work-mode'), 'contact');
-    assert.equal(f.doc.activeElement.id, 'work-ui-contact-title');
+    assert.equal(v.all((e) => e.getAttribute('href') === './Andrei_Bautin_Resume.pdf').length, 0, 'case stages do not repeat the PDF action');
+    assert.equal(v.all((e) => e.classList.contains('work-actions')).length, 0, 'case content stays free of persistent contact actions');
   }
   const titles = ['knowledge', 'replication', 'payments'].map((m) => ui.CONTENT[m].title);
   assert.equal(new Set(titles).size, 3);
   dispose();
 });
 
-test('career offers three selectable milestones in a bottom scene picker and the approved PDF', () => {
+test('career offers three selectable milestones without persistent PDF and Contact actions', () => {
   const f = fixture();
   const emphasized = [];
   f.win.addEventListener('portfolio:career-step', event => emphasized.push(event.detail.index));
@@ -386,7 +383,8 @@ test('career offers three selectable milestones in a bottom scene picker and the
   assert.equal(steps[2].fire('keydown', { key: 'ArrowDown' }).defaultPrevented, false, 'other keys pass through');
   assert.deepEqual(f.seen.filter((m) => m !== 'career'), [], 'milestones never navigate');
   const pdf = v.all((e) => e.getAttribute('href') === './Andrei_Bautin_Resume.pdf');
-  assert.equal(pdf.length, 1);
+  assert.equal(pdf.length, 0);
+  assert.equal(v.all((e) => e.classList.contains('work-actions')).length, 0);
   assert(fs.existsSync(path.join(ROOT, 'dist/Andrei_Bautin_Resume.pdf')));
   dispose();
 });
@@ -577,7 +575,7 @@ test('dispose returns focus to the projects when it was inside the panel', () =>
   const f = fixture();
   const { dispose } = ui.mountWorkUI(f.doc);
   f.send('career');
-  f.view('career').all((e) => e.tagName === 'BUTTON')[0].focus();
+  f.view('career').all((e) => e.getAttribute('role') === 'tabpanel')[0].focus();
   dispose();
   assert.equal(f.doc.activeElement, f.picker);
   assert(!f.body.classList.contains('work-view'));

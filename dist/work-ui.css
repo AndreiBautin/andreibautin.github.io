@@ -39,7 +39,6 @@ body.work-view .scene-copy,body.work-view #projects{display:none}
 .work-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:12px}
 .work-link{font-size:12px;color:var(--accent);padding:4px 0;border-bottom:1px solid var(--line)}
 .work-link:hover{border-bottom-color:var(--accent)}
-.work-primary{border-bottom-color:var(--accent)}
 .work-copy{padding:5px 10px;border:1px solid var(--line);border-radius:4px;font-size:11px}
 .work-copy[aria-busy="true"]{opacity:.6;cursor:progress}
 .work-email{font-size:18px;color:var(--ink);user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
