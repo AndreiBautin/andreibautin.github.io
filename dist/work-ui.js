@@ -132,6 +132,7 @@ export function mountWorkUI(root = document) {
 
   const s = scope();
   const body = doc.body;
+  const phoneViewport = typeof view.matchMedia === 'function' ? view.matchMedia('(max-width:600px),(max-width:1000px) and (max-height:500px)') : null;
   const wasHidden = panel.hidden;
   let mode = null;
   let disposed = false;
@@ -205,6 +206,7 @@ export function mountWorkUI(root = document) {
   };
 
   const views = {};
+  let contactOptions = null, contactStatus = null;
   let career = null;
   const hud = el('div', 'work-hud');
   const head = attrs(el('div', 'work-head'), { id: 'work-navigation' });
@@ -262,7 +264,10 @@ export function mountWorkUI(root = document) {
       const email = link('work-email', `mailto:${EMAIL}`, EMAIL);
       const copy = attrs(el('button', 'work-link work-copy', 'Copy email'), { type: 'button' });
       const status = attrs(el('p', 'work-status'), { role: 'status', 'aria-live': 'polite' });
-      section.append(email, actions([copy, link('work-link', LINKS.linkedin, 'LinkedIn'), link('work-link', LINKS.github, 'GitHub'), resumeLink()]), status);
+      contactOptions = actions([copy, link('work-link', LINKS.linkedin, 'LinkedIn'), link('work-link', LINKS.github, 'GitHub'), resumeLink()]);
+      contactOptions.classList.add('phone-contact-options');
+      contactStatus = status;
+      section.append(email, contactOptions, status);
       mountCopy(copy, status, email);
     }
     views[key] = { section, title };
@@ -280,7 +285,7 @@ export function mountWorkUI(root = document) {
   s.on(panel, 'keydown', (event) => {
     if (event.key !== 'Escape' || mode === null || event.defaultPrevented) return;
     event.preventDefault();
-    navigate(null, 'projects');
+    navigate(null, phoneViewport?.matches ? 'home' : 'projects');
   });
 
   function mountCopy(button, status, email) {
@@ -320,10 +325,21 @@ export function mountWorkUI(root = document) {
     disposers.push(() => { attempt += 1; });
   }
 
+  const dockContactOptions = () => {
+    if (!contactOptions) return;
+    const focused = contactOptions.contains(doc.activeElement) ? doc.activeElement : null;
+    const owner = phoneViewport?.matches && mode === 'contact' ? panel.parentElement : views.contact.section;
+    if (contactOptions.parentElement === owner) return;
+    if (owner === panel.parentElement) owner.append(contactOptions);
+    else owner.append(contactOptions, contactStatus);
+    if (focused && mode === 'contact') focus(focused);
+  };
+  if (phoneViewport) s.on(phoneViewport, 'change', dockContactOptions);
+
   // Synchronously reflect the authoritative mode in visibility and ARIA state.
   const apply = (next, intent = null) => {
     const previous = mode;
-    const focusWasInside = panel.contains(doc.activeElement);
+    const focusWasInside = panel.contains(doc.activeElement) || Boolean(contactOptions && contactOptions.contains(doc.activeElement));
     const source = request && request.mode === next ? request.focus : intent;
     mode = next;
     tabs.hidden = !EXPERIENCE.includes(next);
@@ -335,6 +351,7 @@ export function mountWorkUI(root = document) {
     panel.setAttribute('data-work-mode', next || 'projects');
     body.classList.toggle('work-view', next !== null);
     for (const key of MODES) views[key].section.hidden = key !== next;
+    dockContactOptions();
     markTabs(tabButtons, EXPERIENCE.indexOf(next));
     if (next === null) {
       if (tabButtons.every((b) => b.getAttribute('tabindex') === '-1')) tabButtons[0].setAttribute('tabindex', '0');
@@ -346,7 +363,7 @@ export function mountWorkUI(root = document) {
     // Only navigation moves focus: never on load, and never from an external
     // event while the visitor's focus rests on the page body.
     if (source === 'tab') focus(tabButtons[EXPERIENCE.indexOf(next)]);
-    else if (source === 'title' || (doc.activeElement && doc.activeElement !== body)) focus(views[next].title);
+    else if (source === 'title' || focusWasInside || (doc.activeElement && doc.activeElement !== body)) focus(views[next].title);
   };
 
   const onMode = (event) => {
@@ -368,7 +385,8 @@ export function mountWorkUI(root = document) {
       disposed = true;
       for (const fn of disposers.splice(0)) fn();
       s.dispose();
-      const focusWasInside = panel.contains(doc.activeElement);
+      const focusWasInside = panel.contains(doc.activeElement) || Boolean(contactOptions && contactOptions.contains(doc.activeElement));
+      contactOptions?.remove();
       hud.remove();
       tabs.remove();
       career.row.remove();

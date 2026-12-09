@@ -1,11 +1,13 @@
 # Portfolio decisions
 
-- Latest phone navigation correction: the shared section navigation mounts
-  directly in the particle stage on phone breakpoints, outside scrolling copy.
-  Its four section choices stay at the bottom; Home uses the same columns.
-  The back arrow is independently fixed at the top-left safe inset on phones.
-  Desktop still mounts the subheader with the active content. Match-media
-  changes move the same DOM node; never duplicate links or reset the model.
+- Phone navigation is a hierarchy with one bottom row, never stacked rows.
+  Home shows main sections; interiors show only their scene/milestone choices;
+  project notes replace the project choices with their three reading steps.
+  Back closes project notes first, then returns the section to Home. Sibling
+  selections are not Back history. The arrow stays at the top-left safe inset.
+  Shared navigation, note steps and Contact actions mount outside scrolling
+  panels on phones. Restore their existing nodes on desktop, never duplicate
+  links or reset the model. work-ui.js owns detached Contact-action disposal.
 
 - Read CLAUDE.md and docs/ARCHITECTURE.md before editing.
 - Preserve the immersive single-screen particle application. Extend its scene,
@@ -38,8 +40,8 @@
   retain four bottom section choices. Interior sections share a compact content
   subheader with a back arrow and Resume/Experience/Projects/Contact navigation;
   keep it above the copy on desktop, never fixed in the screen corners.
-  On enhanced phones the section choices stay in the same bottom safe-area row
-  on Home and every interior section; scene/milestone choices sit directly above.
+  On enhanced phones the current level's choices replace the previous options
+  in one bottom safe-area row; the main section links are only shown on Home.
 - Avoid persistent interaction instructions and footer contact shortcuts. The
   focusable canvas has screen-reader instructions and arrow/zoom/reset keys;
   do not restore visible directional turn buttons.

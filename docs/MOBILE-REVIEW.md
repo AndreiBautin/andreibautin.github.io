@@ -1,6 +1,26 @@
 # Mobile portfolio review
 
-## Current correction: stable bottom dock and top-left return
+## Current correction: one contextual row and parent-level Back
+
+User feedback supersedes the stacked main/scene rows below. Phones now expose
+one bottom row at a time: Home sections; project choices; Experience cases;
+Resume milestones; or the existing Contact actions. Opening project notes
+replaces the project row with Overview / Under the hood / Preview. Parent
+section links are hidden on phone interiors rather than remaining a second row.
+
+The top-left Back closes notes to the same selected project first, preserving
+reading step, scroll and model state; the next Back returns Home. Sibling tabs
+are not recorded as history. Phone Escape follows the same parent semantics;
+desktop Escape and composition retain their existing behavior. Note steps and
+Contact actions use their existing DOM nodes, mounted at stage root on phones
+and restored to their owners for desktop. Disposal removes detached owned links.
+
+DOM regressions exercise stepwise Back, sibling changes, exact note-row restore,
+Contact docking/resizing/disposal and Escape. Computed geometry checks require
+all child choices to replace the same bottom row and keep reading clear. These
+checks do not establish physical-phone appearance or touch acceptance.
+
+## Earlier correction: stable bottom dock and top-left return
 
 The shared navigation now mounts directly in the particle stage on phone
 breakpoints, outside the scrolling caption/inspector/HUD ancestors. It keeps

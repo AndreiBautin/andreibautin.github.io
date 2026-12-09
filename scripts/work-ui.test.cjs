@@ -58,8 +58,10 @@ class El extends Target {
   set innerHTML(v) { throw new Error('innerHTML is not allowed'); }
 }
 
-function fixture({ clipboard = 'resolve', selection = true } = {}) {
+function fixture({ clipboard = 'resolve', selection = true, phone = false } = {}) {
   const win = new Target();
+  const phoneViewport = new Target(); phoneViewport.matches = phone;
+  win.matchMedia = () => phoneViewport;
   const doc = { activeElement: null, defaultView: win };
   const h = (tag, attrs = {}) => { const e = new El(doc, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
   doc.createElement = (tag) => new El(doc, tag);
@@ -93,7 +95,7 @@ function fixture({ clipboard = 'resolve', selection = true } = {}) {
   const byClass = (cls) => find((e) => e.classList.contains(cls));
   const view = (mode) => find((e) => e.getAttribute('data-work-mode') === mode && e.tagName === 'SECTION')[0];
   const tab = (mode) => find((e) => e.id === `work-ui-tab-${mode}`)[0];
-  return { homeChoice, win, doc, body, panel, picker, header, send, seen, find, byClass, view, tab, pending, writes, ranges };
+  return { homeChoice, win, doc, body, stage, phoneViewport, panel, picker, header, send, seen, find, byClass, view, tab, pending, writes, ranges };
 }
 const flush = () => new Promise((r) => setImmediate(r));
 const MODES = ['knowledge', 'replication', 'payments', 'career', 'contact'];
@@ -233,6 +235,37 @@ test('the main page stays authoritative: a vetoed request changes nothing', () =
   assert.equal(f.view('contact').hidden, false);
   assert.equal(f.view('payments').hidden, true);
   dispose();
+});
+
+test('phone Escape returns to Home and Contact actions share the same single stage dock', () => {
+  const f = fixture({ phone: true });
+  const { dispose } = ui.mountWorkUI(f.doc);
+  f.send('contact');
+  const actions = f.stage.all(e => e.classList.contains('phone-contact-options'))[0];
+  assert(actions);
+  assert.equal(actions.parentElement, f.stage, 'contact actions must not live inside a reading scroller on phones');
+  assert.equal(actions.children.length, 4);
+  const copy = actions.children[0]; copy.focus();
+  // Reparenting a focused subtree can clear focus in a real browser.
+  const inline = f.view('contact'), appendInline = inline.append.bind(inline);
+  inline.append = (...nodes) => { if (nodes.includes(actions)) f.doc.activeElement = f.body; appendInline(...nodes); };
+  f.phoneViewport.matches = false;
+  f.phoneViewport.dispatchEvent({ type: 'change' });
+  assert.equal(actions.parentElement, f.view('contact'), 'desktop retains the original inline actions');
+  assert.equal(f.doc.activeElement, copy);
+  f.phoneViewport.matches = true;
+  f.phoneViewport.dispatchEvent({ type: 'change' });
+  assert.equal(actions.parentElement, f.stage);
+  f.send('payments');
+  assert.equal(actions.parentElement, f.view('contact'));
+  assert.equal(f.view('contact').hidden, true, 'inactive contact links are not keyboard targets in the active dock');
+  f.tab('payments').focus();
+  assert(f.panel.fire('keydown', { key: 'Escape' }).defaultPrevented);
+  assert.equal(f.doc.activeElement, f.homeChoice);
+  f.send('contact'); copy.focus();
+  dispose();
+  assert.equal(actions.parentElement, null, 'dispose removes the detached owned actions too');
+  assert.equal(f.phoneViewport.listeners.length, 0);
 });
 
 test('Home returns to the welcome choice while Escape retains the project return', () => {

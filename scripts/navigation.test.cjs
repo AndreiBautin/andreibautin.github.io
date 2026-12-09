@@ -23,6 +23,8 @@ function fixture(hash = '', phone = false) {
     focus() { document.activeElement = this; }
     scrollIntoView() {}
     prepend(child) { if (child.parentElement) child.parentElement.children = child.parentElement.children.filter(node => node !== child); this.children ??= []; this.children.unshift(child); child.parentElement = this; }
+    get nextSibling() { return this.parentElement?.children[this.parentElement.children.indexOf(this) + 1] ?? null; }
+    insertBefore(child, anchor) { if (child.parentElement) child.parentElement.children = child.parentElement.children.filter(node => node !== child); this.children ??= []; const at = this.children.indexOf(anchor); this.children.splice(at < 0 ? this.children.length : at, 0, child); child.parentElement = this; }
     click() { this.emit('click'); }
   }
   class Dialog extends Element {
@@ -44,6 +46,8 @@ function fixture(hash = '', phone = false) {
   const detailSteps = ['overview', 'build', 'preview'].map(detailStep => new Element({ detailStep }));
   const detailContents = ['overview', 'build', 'preview'].map(detailContent => new Element({ detailContent }));
   const about = new Dialog(), projectInfo = new Dialog();
+  const detailChoices = new Element(), projectNotes = new Element();
+  projectInfo.prepend(projectNotes); projectInfo.prepend(detailChoices);
   const ids = new Map([['about', about], ['project-info', projectInfo], ['scene-details', details], ['welcome-experience', welcomeExperience], ['welcome-contact', welcomeContact]]);
   const notes = [1, 2, 3].map(n => new Element({ projectNote: String(n) }));
   const sceneCopy = new Element(), stage = new Element();
@@ -52,7 +56,7 @@ function fixture(hash = '', phone = false) {
     body, activeElement: body,
     getElementById(id) { if (!ids.has(id)) ids.set(id, new Element()); return ids.get(id); },
     querySelector(selector) {
-      return selector === '.particle-stage' ? stage : selector === '.scene-copy' ? sceneCopy : selector === '.theme-toggle' ? theme : selector === 'link[rel="icon"]' ? icon : selector === '[data-home]' ? home : selector === '[data-resume]' ? resume : selector === '[data-projects]' ? projectsLink : selector === 'dialog[open]' ? [about, projectInfo].find(d => d.open) : null;
+      return selector === '.detail-steps' ? detailChoices : selector === '.particle-stage' ? stage : selector === '.scene-copy' ? sceneCopy : selector === '.theme-toggle' ? theme : selector === 'link[rel="icon"]' ? icon : selector === '[data-home]' ? home : selector === '[data-resume]' ? resume : selector === '[data-projects]' ? projectsLink : selector === 'dialog[open]' ? [about, projectInfo].find(d => d.open) : null;
     },
     querySelectorAll(selector) { return selector === '[data-detail-step]' ? detailSteps : selector === '[data-detail-content]' ? detailContents : selector === '[data-section-link]' ? sectionLinks : selector === '[data-scene]' ? buttons : selector === '[data-project-note]' ? notes : selector === '[data-open]' ? [experience, contact, details, welcomeExperience, welcomeContact] : selector === 'dialog' ? [about] : []; },
   };
@@ -68,7 +72,7 @@ function fixture(hash = '', phone = false) {
   });
   const mode = key => win.dispatchEvent(new CustomEvent('portfolio:mode', { detail: { mode: key } }));
   const ready = () => { body.classList.add('work-ui-ready'); win.dispatchEvent(new CustomEvent('portfolio:work-ready')); };
-  return { detailSteps, detailContents, document, win, body, buttons, experience, contact, resume, about, location, scenes, mode, ready, projectsLink, sectionLinks, home, ids, timers, stage, phoneViewport };
+  return { detailChoices, projectNotes, detailSteps, detailContents, document, win, body, buttons, experience, contact, resume, about, location, scenes, mode, ready, projectsLink, sectionLinks, home, ids, timers, stage, phoneViewport };
 }
 
 test('phone navigation stays outside reading panels across routes and returns to desktop composition on resize', () => {
@@ -87,6 +91,34 @@ test('phone navigation stays outside reading panels across routes and returns to
   f.home.emit('click');
   assert.equal(f.document.activeElement, f.ids.get('welcome-resume'));
   assert.equal(f.ids.get('welcome-sections').hidden, false);
+});
+
+test('phone Back pops project notes before leaving the selected project, while section siblings return Home', () => {
+  const f = fixture('#pelagic', true); f.ready();
+  const panel = f.ids.get('project-info'), opener = f.ids.get('scene-details'), back = f.ids.get('scene-home');
+  opener.emit('click'); f.detailSteps[1].emit('click'); panel.scrollTop = 91;
+  const sceneCount = f.scenes.length;
+  assert.equal(back.getAttribute('aria-label'), 'Back to project');
+  assert.equal(f.detailChoices.parentElement, f.stage);
+  back.emit('click');
+  assert.equal(panel.hidden, true);
+  assert.equal(f.detailChoices.parentElement, panel);
+  assert.equal(f.detailChoices.nextSibling, f.projectNotes);
+  assert.equal(f.location.hash, '#pelagic');
+  assert.equal(f.document.activeElement, opener);
+  assert.equal(f.scenes.length, sceneCount, 'Back from reading must not reset or morph the model');
+  assert.equal(back.getAttribute('aria-label'), 'Back to home');
+  opener.emit('click');
+  assert.equal(panel.scrollTop, 91);
+  assert.deepEqual(f.detailContents.map(node => node.hidden), [true, false, true]);
+  back.emit('click'); back.emit('click');
+  assert.equal(f.location.hash, '');
+  assert.equal(f.ids.get('welcome-sections').hidden, false);
+  f.experience.emit('click'); f.mode('replication'); f.mode('payments');
+  back.emit('click');
+  assert.equal(f.location.hash, '', 'Back goes to the parent, not previously visited sibling tabs');
+  f.resume.emit('click'); f.win.emit('keydown', { key: 'Escape' });
+  assert.equal(f.location.hash, '');
 });
 
 test('Home offers Experience directly, retaining its native fallback', () => {

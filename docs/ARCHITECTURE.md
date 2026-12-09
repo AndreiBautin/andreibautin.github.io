@@ -89,8 +89,12 @@ unchanged; the scripts in `scripts/` generate parts of it ahead of time and
    captions, resume and contact actions remain directly available in their panels.
    `ResizeObserver` in `hero.js` updates its camera
    and pointer bounds. Desktop camera scale, offsets and composition are unchanged.
-   Enhanced phones pin both Home's choices and the interior section navigation
-   to the same bottom safe-area row, with scene choices above it. Experience
+   Enhanced phones use one contextual bottom row: Home's sections, then the
+   current section's choices, replaced by note steps while project details are
+   open. The top-left Back closes notes before leaving a section for Home;
+   sibling tab changes are not a history stack. Existing note controls and
+   Contact actions move outside scrolling panels on phones and return to their
+   original desktop owners on breakpoint changes. Experience
    reserves a larger reading budget; short screens retain one accessible outer
    scrollbar rather than clipping facts. See `docs/MOBILE-REVIEW.md` for computed
    geometry and the current native/device acceptance limitations.

@@ -40,6 +40,8 @@ const workFallbacks = {
 };
 let currentProject = 0, workMode = null, fallbackMode = null;
 const projectPanel = document.getElementById('project-info');
+const detailChoices = document.querySelector('.detail-steps');
+const detailChoicesOwner = detailChoices?.parentElement, detailChoicesNext = detailChoices?.nextSibling;
 let readingStep = 'overview', readingScroll = 0;
 let aboutOpener = null;
 const phoneViewport = typeof matchMedia === 'function' ? matchMedia('(max-width:600px),(max-width:1000px) and (max-height:500px)') : null;
@@ -47,10 +49,22 @@ function placeNavigation() {
   const target = (phoneViewport?.matches && document.querySelector('.particle-stage')) || (workMode !== null ? document.getElementById('work-navigation') : !projectPanel.hidden ? projectPanel : document.querySelector('.scene-copy'));
   const navigation = document.getElementById('section-navigation');
   if (target && navigation.parentElement !== target) target.prepend(navigation);
+  if (detailChoices && detailChoicesOwner) {
+    if (phoneViewport?.matches && !projectPanel.hidden) {
+      if (detailChoices.parentElement !== target) target.prepend(detailChoices);
+    } else if (detailChoices.parentElement !== detailChoicesOwner) {
+      detailChoicesOwner.insertBefore(detailChoices, detailChoicesNext?.parentElement === detailChoicesOwner ? detailChoicesNext : null);
+    }
+  }
   const standaloneBack = target?.querySelector?.('.work-back');
   if (standaloneBack) standaloneBack.hidden = true;
+  document.getElementById('scene-home').setAttribute('aria-label', phoneViewport?.matches && !projectPanel.hidden ? 'Back to project' : 'Back to home');
 }
 phoneViewport?.addEventListener('change', placeNavigation);
+function backOneLevel() {
+  if (phoneViewport?.matches && !projectPanel.hidden) { closeProjectDetails(true); return; }
+  select(0); document.getElementById('welcome-resume').focus({ preventScroll: true });
+}
 function closeProjectDetails(restoreFocus = false) {
   if (!projectPanel.hidden) readingScroll = projectPanel.scrollTop;
   projectPanel.hidden = true;
@@ -113,7 +127,7 @@ function select(index, updateUrl = true) {
 buttons.forEach(button => button.addEventListener('click', () => select(Number(button.dataset.scene))));
 for (const control of new Set([document.querySelector('[data-home]'), document.getElementById('scene-home')].filter(Boolean))) control.addEventListener('click', event => {
   if (event.defaultPrevented || event.button > 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  event.preventDefault(); select(0); document.getElementById('welcome-resume').focus({ preventScroll: true });
+  event.preventDefault(); backOneLevel();
 });
 for (const link of [document.querySelector('[data-projects]'), document.getElementById('welcome-projects')]) link?.addEventListener('click', event => {
   if (event.defaultPrevented || event.button > 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -227,6 +241,7 @@ addEventListener('keydown', event => {
   if (!event.defaultPrevented && event.key === 'Escape' && document.getElementById('about').open) { document.getElementById('about').close(); return; }
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
   if (!projectPanel.hidden && event.key === 'Escape') { closeProjectDetails(true); return; }
+  if (phoneViewport?.matches && event.key === 'Escape' && (currentProject !== 0 || workMode !== null || fallbackMode !== null)) { backOneLevel(); return; }
   if ((workMode !== null || fallbackMode !== null) && event.key === 'Escape') { select(currentProject || 1); return; }
   const index = ['1', '2', '3', '4'].indexOf(event.key);
   if (index >= 0) document.querySelectorAll('[data-section-link]')[index]?.click();

@@ -119,7 +119,7 @@ function geometry(section, view) {
   };
 }
 
-test('the four section choices keep one bottom row on Home and in every section', () => {
+test('one contextual bottom row replaces parent sections with the current section choices', () => {
   const nav = rule(mobile, '.mobile-stage .nav-shell');
   assert.match(nav, /position:fixed/);
   assert.match(nav, /top:auto/);
@@ -128,6 +128,10 @@ test('the four section choices keep one bottom row on Home and in every section'
   assert.doesNotMatch(nav, /top:var\(--phone-top\)/, 'interior navigation must not jump to the top of the phone');
   assert.match(rule(mobile, '.mobile-stage #welcome-sections'), /bottom:var\(--phone-bottom\)/);
   assert.match(rule(mobile, '.mobile-stage .scene-picker'), /bottom:var\(--scene-row-bottom\)/);
+  assert.match(rule(mobile, '.mobile-stage .nav-shell nav'), /display:none/, 'parent sections must not stack with the child choices');
+  assert.match(rule(mobile, '.mobile-stage.project-details-view #projects'), /display:none/, 'project choices give the row to the note steps');
+  assert.match(rule(mobile, '.mobile-stage .detail-steps'), /bottom:var\(--phone-bottom\)/);
+  assert.match(rule(mobile, '.mobile-stage .phone-contact-options'), /bottom:var\(--phone-bottom\)/);
   // One shared look: the same mono uppercase thin-rule items, with the current section marked.
   const item = rule(mobile, '.mobile-stage .nav-shell nav>a,.mobile-stage .nav-shell nav>button');
   assert.match(item, /text-transform:uppercase/);
@@ -140,7 +144,7 @@ test('the four section choices keep one bottom row on Home and in every section'
       const inside = geometry(section, view);
       assert.equal(inside.bottom, home.bottom, `${section} section row moved at ${view.width}x${view.height}`);
       assert.equal(inside.row, 48);
-      assert(inside.sceneRowBottom >= inside.bottom + inside.row + 8, 'scene choices sit above the section row');
+      assert.equal(inside.sceneRowBottom, inside.bottom, 'child choices replace the same bottom row');
       assert(inside.copyBottom >= inside.sceneRowTop + 8, `${section} reading overlaps its scene choices`);
     }
   }
@@ -189,7 +193,7 @@ test('other sections keep their reading space and the model keeps the freed top 
     };
     for (const [section, [reading, model]] of Object.entries(before)) {
       const now = geometry(section, view);
-      assert(Math.abs(now.reading - reading) < 0.5, `${section} reading changed at ${view.width}x${view.height}`);
+      assert(now.reading >= reading - 0.5, `${section} lost reading space at ${view.width}x${view.height}`);
       assert(now.model >= model - 0.5, `${section} model shrank at ${view.width}x${view.height}`);
     }
   }
