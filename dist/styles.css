@@ -111,16 +111,17 @@ body[data-section="home"] #scene-category{display:none}
   /* The four section choices own one bottom row in every phone state: Home's
      welcome choices and the interior section nav share its position and look.
      Interiors stack their own scene choices directly above it. */
-  body.mobile-stage{--phone-left:max(16px,env(safe-area-inset-left));--phone-right:max(16px,env(safe-area-inset-right));--phone-top:max(16px,env(safe-area-inset-top));--phone-bottom:max(16px,env(safe-area-inset-bottom));--section-row:48px;--scene-row-bottom:calc(var(--phone-bottom) + var(--section-row) + 8px);--copy-top:min(68svh,calc(100svh - 224px));--copy-bottom:calc(var(--phone-bottom) + 64px);--stage-top:var(--phone-top);--stage-bottom:calc(100svh - var(--copy-top) + 16px)}
-  body.mobile-stage:not([data-section="home"]){--copy-top:min(calc(68svh - 48px),calc(100svh - 272px));--copy-bottom:calc(var(--scene-row-bottom) + 56px)}
+  body.mobile-stage{--phone-left:max(16px,env(safe-area-inset-left));--phone-right:max(16px,env(safe-area-inset-right));--phone-top:max(16px,env(safe-area-inset-top));--phone-bottom:max(16px,env(safe-area-inset-bottom));--section-row:48px;--scene-row-bottom:calc(var(--phone-bottom) + var(--section-row) + 8px);--copy-top:min(68dvh,calc(100dvh - 224px));--copy-bottom:calc(var(--phone-bottom) + 64px);--stage-top:var(--phone-top);--stage-bottom:calc(100dvh - var(--copy-top) + 16px)}
+  body.mobile-stage:not([data-section="home"]){--copy-top:min(calc(68dvh - 48px),calc(100dvh - 272px));--copy-bottom:calc(var(--scene-row-bottom) + 56px)}
+  .mobile-stage .particle-stage{height:100dvh}
   .mobile-stage .hero-tech{inset:var(--stage-top) 0 var(--stage-bottom);height:calc(100% - var(--stage-top) - var(--stage-bottom));width:100%;transition:opacity .48s ease,inset .28s ease,width .28s ease,height .28s ease}
   .mobile-stage .scene-copy,.mobile-stage .project-inspector{left:var(--phone-left);right:var(--phone-right);top:var(--copy-top);bottom:var(--copy-bottom);width:auto;max-height:none;max-width:none;overflow:auto;background:var(--bg);pointer-events:auto;padding:0;scroll-padding-block:8px}
   .mobile-stage[data-section="home"] .scene-copy{top:var(--copy-top);bottom:var(--copy-bottom);overflow:auto}
-  .mobile-stage .nav-shell{position:fixed;left:var(--phone-left);right:var(--phone-right);top:auto;bottom:var(--phone-bottom);margin:0;gap:8px;background:var(--bg);height:var(--section-row);align-items:stretch}
+  .mobile-stage .nav-shell{position:fixed;left:var(--phone-left);right:var(--phone-right);top:auto;bottom:var(--phone-bottom);margin:0;gap:0;background:transparent;height:var(--section-row);align-items:stretch;z-index:5}
   .mobile-stage .nav-shell nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:1;gap:8px}
   .mobile-stage .nav-shell nav>a,.mobile-stage .nav-shell nav>button{font:500 10px var(--mono);text-transform:uppercase;letter-spacing:0;justify-content:flex-start;text-align:left;min-width:0;min-height:var(--section-row);padding:10px 0;border-top:1px solid var(--line);box-shadow:none}
   .mobile-stage .nav-shell nav>[aria-current="location"]{color:var(--accent);border-top-color:var(--accent)}
-  .mobile-stage .nav-shell .scene-back{align-self:center}
+  body.mobile-stage #scene-home{position:fixed;left:var(--phone-left);top:var(--phone-top);z-index:6;margin:0;background:transparent}
   .mobile-stage .scene-copy{display:flex;flex-direction:column}
   .mobile-stage .scene-copy>*{flex-shrink:0}
   .mobile-stage .project-inspector .inspector-top{position:sticky;top:0;z-index:1;justify-content:flex-end;background:var(--bg)}
@@ -143,12 +144,12 @@ body[data-section="home"] #scene-category{display:none}
   .mobile-stage .work-steps{gap:0 14px}
   /* Reserve the tallest resume caption. One outer region can scroll on short
      screens; never add a nested scroller to the changing text. */
-  body.mobile-stage[data-section="resume"]{--copy-top:min(calc(60svh - 48px),calc(100svh - 312px))}
+  body.mobile-stage[data-section="resume"]{--copy-top:min(calc(60dvh - 48px),calc(100dvh - 312px))}
   /* Experience reads Problem / My contribution / Outcome beside a smaller but
      still-dominant model: a 400px reading budget targets longer case studies on
      typical phones. Below that, the model keeps about a third of the screen and the single outer
      work view scrolls; no text is shrunk, clipped or hidden. */
-  body.mobile-stage[data-section="experience"]{--copy-top:max(calc(var(--phone-top) + 34svh),calc(100svh - var(--phone-bottom) - 512px))}
+  body.mobile-stage[data-section="experience"]{--copy-top:max(calc(var(--phone-top) + 34dvh),calc(100dvh - var(--phone-bottom) - 512px))}
   .mobile-stage[data-section="experience"] .work-eyebrow{margin-bottom:4px}
   .mobile-stage[data-section="experience"] .work-title{margin-bottom:6px}
   .mobile-stage[data-section="experience"] .work-lede{line-height:1.55;margin-bottom:10px}

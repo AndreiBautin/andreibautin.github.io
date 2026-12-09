@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 // Executes the shipped classic UI script, including its actual event wiring.
-function fixture(hash = '') {
+function fixture(hash = '', phone = false) {
   class Target {
     constructor() { this.handlers = new Map(); }
     addEventListener(type, fn) { const list = this.handlers.get(type) ?? []; list.push(fn); this.handlers.set(type, list); }
@@ -46,12 +46,13 @@ function fixture(hash = '') {
   const about = new Dialog(), projectInfo = new Dialog();
   const ids = new Map([['about', about], ['project-info', projectInfo], ['scene-details', details], ['welcome-experience', welcomeExperience], ['welcome-contact', welcomeContact]]);
   const notes = [1, 2, 3].map(n => new Element({ projectNote: String(n) }));
-  const sceneCopy = new Element();
+  const sceneCopy = new Element(), stage = new Element();
+  const phoneViewport = new Target(); phoneViewport.matches = phone;
   const document = {
     body, activeElement: body,
     getElementById(id) { if (!ids.has(id)) ids.set(id, new Element()); return ids.get(id); },
     querySelector(selector) {
-      return selector === '.scene-copy' ? sceneCopy : selector === '.theme-toggle' ? theme : selector === 'link[rel="icon"]' ? icon : selector === '[data-home]' ? home : selector === '[data-resume]' ? resume : selector === '[data-projects]' ? projectsLink : selector === 'dialog[open]' ? [about, projectInfo].find(d => d.open) : null;
+      return selector === '.particle-stage' ? stage : selector === '.scene-copy' ? sceneCopy : selector === '.theme-toggle' ? theme : selector === 'link[rel="icon"]' ? icon : selector === '[data-home]' ? home : selector === '[data-resume]' ? resume : selector === '[data-projects]' ? projectsLink : selector === 'dialog[open]' ? [about, projectInfo].find(d => d.open) : null;
     },
     querySelectorAll(selector) { return selector === '[data-detail-step]' ? detailSteps : selector === '[data-detail-content]' ? detailContents : selector === '[data-section-link]' ? sectionLinks : selector === '[data-scene]' ? buttons : selector === '[data-project-note]' ? notes : selector === '[data-open]' ? [experience, contact, details, welcomeExperience, welcomeContact] : selector === 'dialog' ? [about] : []; },
   };
@@ -61,14 +62,32 @@ function fixture(hash = '') {
   const history = { replaceState(_state, _title, value) { location.hash = value.startsWith('#') ? value : ''; } };
   const timers = [];
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../dist/script.js'), 'utf8'), {
-    document, location, history, HTMLDialogElement: Dialog, CustomEvent,
+    document, location, history, HTMLDialogElement: Dialog, CustomEvent, matchMedia: () => phoneViewport,
     addEventListener: win.addEventListener.bind(win), dispatchEvent: win.dispatchEvent.bind(win),
     localStorage: { getItem() { return null; }, setItem() {} }, navigator: {}, setTimeout(fn) { timers.push(fn); },
   });
   const mode = key => win.dispatchEvent(new CustomEvent('portfolio:mode', { detail: { mode: key } }));
   const ready = () => { body.classList.add('work-ui-ready'); win.dispatchEvent(new CustomEvent('portfolio:work-ready')); };
-  return { detailSteps, detailContents, document, win, body, buttons, experience, contact, resume, about, location, scenes, mode, ready, projectsLink, sectionLinks, home, ids, timers };
+  return { detailSteps, detailContents, document, win, body, buttons, experience, contact, resume, about, location, scenes, mode, ready, projectsLink, sectionLinks, home, ids, timers, stage, phoneViewport };
 }
+
+test('phone navigation stays outside reading panels across routes and returns to desktop composition on resize', () => {
+  const f = fixture('', true); f.ready();
+  const navigation = f.ids.get('section-navigation');
+  assert.equal(navigation.parentElement, f.stage);
+  f.buttons[3].emit('click'); f.ids.get('scene-details').emit('click');
+  assert.equal(navigation.parentElement, f.stage, 'project notes cannot clip or reposition phone navigation');
+  f.resume.emit('click'); assert.equal(navigation.parentElement, f.stage);
+  f.contact.emit('click'); assert.equal(navigation.parentElement, f.stage);
+  f.experience.emit('click'); assert.equal(navigation.parentElement, f.stage);
+  f.phoneViewport.matches = false; f.phoneViewport.emit('change');
+  assert.equal(navigation.parentElement, f.ids.get('work-navigation'));
+  f.phoneViewport.matches = true; f.phoneViewport.emit('change');
+  assert.equal(navigation.parentElement, f.stage);
+  f.home.emit('click');
+  assert.equal(f.document.activeElement, f.ids.get('welcome-resume'));
+  assert.equal(f.ids.get('welcome-sections').hidden, false);
+});
 
 test('Home offers Experience directly, retaining its native fallback', () => {
   const f = fixture();

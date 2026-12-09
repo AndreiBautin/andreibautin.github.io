@@ -63,8 +63,8 @@ function evaluate(text, scope, view) {
   function factor() {
     space();
     if (text[at] === '(') { at++; const v = sum(); space(); at++; return v; }
-    const number = /^-?\d*\.?\d+(px|svh)?/.exec(text.slice(at));
-    if (number) { at += number[0].length; const n = parseFloat(number[0]); return number[1] === 'svh' ? n * view.height / 100 : n; }
+    const number = /^-?\d*\.?\d+(px|svh|dvh)?/.exec(text.slice(at));
+    if (number) { at += number[0].length; const n = parseFloat(number[0]); return ['svh', 'dvh'].includes(number[1]) ? n * view.height / 100 : n; }
     const name = word();
     assert.equal(text[at], '(', `unexpected token in ${text}`);
     at++;
@@ -143,6 +143,20 @@ test('the four section choices keep one bottom row on Home and in every section'
       assert(inside.sceneRowBottom >= inside.bottom + inside.row + 8, 'scene choices sit above the section row');
       assert(inside.copyBottom >= inside.sceneRowTop + 8, `${section} reading overlaps its scene choices`);
     }
+  }
+});
+
+test('phone back arrow stays at the top safe area without consuming a bottom tab column', () => {
+  const back = rule(mobile, 'body.mobile-stage #scene-home');
+  assert.match(back, /position:fixed/);
+  assert.match(back, /top:var\(--phone-top\)/);
+  assert.match(back, /left:var\(--phone-left\)/);
+  assert.match(rule(mobile, '.mobile-stage .particle-stage'), /height:100dvh/);
+  assert.match(rule(mobile, '.mobile-stage .nav-shell nav'), /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+  for (const view of views) {
+    const inset = value('--phone-top', 'projects', view);
+    assert(inset >= (view.insets['safe-area-inset-top'] ?? 0));
+    assert(inset + 44 < view.height - geometry('projects', view).sceneRowTop, 'back control stays clear of both bottom rows');
   }
 });
 

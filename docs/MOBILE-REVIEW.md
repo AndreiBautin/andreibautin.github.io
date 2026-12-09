@@ -1,5 +1,23 @@
 # Mobile portfolio review
 
+## Current correction: stable bottom dock and top-left return
+
+The shared navigation now mounts directly in the particle stage on phone
+breakpoints, outside the scrolling caption/inspector/HUD ancestors. It keeps
+the same four full-width thin-rule section choices at the bottom as Home, with
+scene choices directly above. The shared back arrow is fixed independently to
+the top-left safe area, so it remains reachable without taking a tab column.
+The dock background is transparent. Dynamic viewport height keeps the stage and
+both rows on the same basis as browser bars expand or collapse.
+
+Desktop retains its content subheader. A media-query change relocates the same
+navigation node without changing selection, reading state or model orientation.
+Route regressions exercise project notes and all professional sections, then
+phone-to-desktop-and-back resizing and Home return. Geometry tests cover the
+top-left control, bottom dock and reading clearance at the existing phone sizes.
+These are source/DOM and computed-geometry checks; physical phone, Safari and
+rendered visual acceptance remain unchecked in this source-only run.
+
 Reviewed November 29, 2026 with supported native Chrome controls and its
 responsive device toolbar. The repository started clean at `02ea037`.
 

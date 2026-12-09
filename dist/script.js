@@ -42,13 +42,15 @@ let currentProject = 0, workMode = null, fallbackMode = null;
 const projectPanel = document.getElementById('project-info');
 let readingStep = 'overview', readingScroll = 0;
 let aboutOpener = null;
+const phoneViewport = typeof matchMedia === 'function' ? matchMedia('(max-width:600px),(max-width:1000px) and (max-height:500px)') : null;
 function placeNavigation() {
-  const target = workMode !== null ? document.getElementById('work-navigation') : !projectPanel.hidden ? projectPanel : document.querySelector('.scene-copy');
+  const target = (phoneViewport?.matches && document.querySelector('.particle-stage')) || (workMode !== null ? document.getElementById('work-navigation') : !projectPanel.hidden ? projectPanel : document.querySelector('.scene-copy'));
   const navigation = document.getElementById('section-navigation');
   if (target && navigation.parentElement !== target) target.prepend(navigation);
   const standaloneBack = target?.querySelector?.('.work-back');
   if (standaloneBack) standaloneBack.hidden = true;
 }
+phoneViewport?.addEventListener('change', placeNavigation);
 function closeProjectDetails(restoreFocus = false) {
   if (!projectPanel.hidden) readingScroll = projectPanel.scrollTop;
   projectPanel.hidden = true;

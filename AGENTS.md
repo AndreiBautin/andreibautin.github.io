@@ -1,5 +1,12 @@
 # Portfolio decisions
 
+- Latest phone navigation correction: the shared section navigation mounts
+  directly in the particle stage on phone breakpoints, outside scrolling copy.
+  Its four section choices stay at the bottom; Home uses the same columns.
+  The back arrow is independently fixed at the top-left safe inset on phones.
+  Desktop still mounts the subheader with the active content. Match-media
+  changes move the same DOM node; never duplicate links or reset the model.
+
 - Read CLAUDE.md and docs/ARCHITECTURE.md before editing.
 - Preserve the immersive single-screen particle application. Extend its scene,
   navigation and click-open panels; do not append a scrolling marketing or resume
