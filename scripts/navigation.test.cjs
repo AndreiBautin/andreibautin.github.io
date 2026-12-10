@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { releaseState } = require('./check-portfolio-release.cjs');
 
 // Executes the shipped classic UI script, including its actual event wiring.
 function fixture(hash = '', phone = false, catalog = true) {
@@ -82,11 +83,13 @@ function fixture(hash = '', phone = false, catalog = true) {
 test('backend semantic routes never select professional models, even after late module readiness', () => {
   for (const [key, index] of [['saas-core', 4], ['feature-flags', 5], ['incident-intelligence', 6]]) {
     const f = fixture(`#${key}`, true);
+    const { releases, destination } = releaseState(path.resolve(__dirname, '..'));
+    const demo = destination(releases[key]?.demo);
     assert.equal(f.body.classList.contains('backend-view'), true);
     assert.equal(f.scenes.at(-1), 0, 'backend presentation has no particle model');
-    assert.equal(f.ids.get('scene-launch').hidden, true, 'unverified live links cannot launch');
-    assert.equal(f.ids.get('scene-launch').href, undefined);
-    assert.equal(f.ids.get('backend-availability').hidden, false);
+    assert.equal(f.ids.get('scene-launch').hidden, !demo, 'only an accepted live destination can launch');
+    assert.equal(f.ids.get('scene-launch').href, demo ?? undefined);
+    assert.equal(f.ids.get('backend-availability').hidden, !!demo);
     assert.equal(f.buttons[index].getAttribute('aria-pressed'), 'true');
     assert.deepEqual(f.buttons.slice(1).map(b => b.hidden), [true, true, true, false, false, false]);
     f.ready(); f.win.emit('portfolio:graphics-ready');
@@ -130,9 +133,10 @@ test('backend HTML stays useful without the renderer and uses only retained real
   const f = fixture('#incident-intelligence');
   assert.equal(f.ids.get('backend-capture-image').hidden, false);
   assert.match(f.ids.get('backend-capture-image').src, /incident-intelligence-local\.png$/);
-  assert.match(f.ids.get('backend-capture-caption').textContent, /Local real-backend capture at 1eb537d/);
+  assert.match(f.ids.get('backend-capture-caption').textContent, /Live demo capture/);
   assert.doesNotMatch(f.ids.get('backend-capture-caption').textContent, /Final revision pending|Representative/);
-  assert.match(f.ids.get('backend-capture-caption').textContent, /Live deployment pending/);
+  assert.match(f.ids.get('backend-capture-caption').textContent, /Read-only synthetic stream/);
+  assert.doesNotMatch(f.ids.get('backend-capture-caption').textContent, /1eb537d|[a-f0-9]{40}/);
   const preview = f.document.querySelectorAll('[data-backend-preview]')[0];
   assert.equal(preview.width, 1520); assert.equal(preview.height, 1000);
   assert.match(preview.src, /incident-intelligence-local\.png$/);
@@ -141,6 +145,18 @@ test('backend HTML stays useful without the renderer and uses only retained real
   f.location.hash = '#contact'; f.win.emit('hashchange');
   assert.equal(f.ids.get('backend-capture').hidden, true);
   assert.equal(f.body.classList.contains('backend-view'), false);
+});
+
+test('accepted hosted Feature Flags keeps a real link and plain operational copy without a renderer', () => {
+  const f = fixture('#feature-flags', true);
+  assert.equal(f.ids.get('scene-launch').hidden, false);
+  assert.equal(f.ids.get('scene-launch').href, 'https://feature-flags-showcase.onrender.com/');
+  assert.match(f.ids.get('backend-capture-caption').textContent, /Live demo capture/);
+  assert.match(f.ids.get('backend-capture-caption').textContent, /Private, temporary sandbox/);
+  assert.match(f.ids.get('backend-capture-caption').textContent, /about a minute/);
+  assert.doesNotMatch(f.ids.get('backend-capture-caption').textContent, /311cadc|ad1376b|[a-f0-9]{40}/);
+  assert.match(f.ids.get('backend-capture-image').alt, /verified live HTTPS demo/);
+  assert.equal(f.scenes.at(-1), 0);
 });
 
 test('a missing release catalog hides links while direct navigation still works', () => {

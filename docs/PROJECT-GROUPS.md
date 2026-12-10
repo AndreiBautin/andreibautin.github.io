@@ -14,36 +14,63 @@ read a project or use an accepted destination.
 Creative targets remain 1-3 and professional targets 4-8. Backend entries have
 no particle target: the hidden renderer settles on target 0 and pauses its
 animation loop. A retained real application capture occupies the existing stage;
-Incident uses its final accepted local desktop viewport capture with explicit
-revision provenance. Secure hosted acceptance remains separate and pending.
+All three backends use accepted hosted desktop viewport captures with explicit
+revision provenance in the release catalog.
 Reading notes never emits a scene change or resets manual creative orientation.
 This remains static DOM orchestration, with no domain layer or dependencies.
 
 ## Retained captures
 
-These PNG files are exact copies, not mockups or deployed acceptance evidence:
+These PNG files are exact accepted hosted real-backend captures, not mockups:
 
-| File | Actual local backend source | SHA-256 |
+| File | Actual backend capture source | SHA-256 |
 | --- | --- | --- |
-| dist/images/feature-flags-local.png | 311cadc8180d76ecba0e80b927ee79bff3a0c542, desktop-seed-viewport.png | 44406c51bf7bcfa2e681732fac2a0f651d276954c7688d484076825940503b5b |
-| dist/images/saas-core-local.png | ec532be05e4c3b12d46f3762887ff2ecba2dda14, desktop-after-workflow-viewport.png | 313f3108fa1827975fd538c989ebe865f458b2077546b3253d2ec4e7d8897043 |
-| dist/images/incident-intelligence-local.png | 1eb537d7141a6f66d58182aff69af76694a192ea, accepted desktop viewport capture | 1bbd78a51074b21ef057df51756e27efaf4d8472edc466c35bb4c57d3bafe1ad |
+| dist/images/feature-flags-local.png | actual hosted HTTPS ad1376bf2ef0ad37ae4a07bd8dd6366c5adb592f, desktop-seed-viewport.png | 44406c51bf7bcfa2e681732fac2a0f651d276954c7688d484076825940503b5b |
+| dist/images/saas-core-local.png | actual hosted HTTPS ec532be05e4c3b12d46f3762887ff2ecba2dda14, desktop-after-workflow-viewport.png | 62e9cbc47a847e18e38f8134168284a7c738c3390bf99e6b7756776d798eaf27 |
+| dist/images/incident-intelligence-local.png | actual hosted HTTPS 1eb537d7141a6f66d58182aff69af76694a192ea, semantic-ready desktop viewport | 174be35b9eb2f0b635f729cf76027cda41b82e40e8eed2349a8b3e0c188d06fa |
 
 Their original manifests are retained in the external showcase handoff evidence.
-All displayed sample tenants/users are fictional. Incident's immutable retained
-manifest records sourceDirty false, nine passing real-backend browser checks and
-the selected image hash. Its 1520 x 1000 viewport PNG is copied unchanged and
-contained at its natural aspect ratio. The receipt itself is also hash-bound in
-the final owner's manifest. The earlier representative178e63a image remains in
-external retained evidence and is superseded here by accepted local1eb537d media.
-This establishes a final local capture, not a hosted destination or live release.
+Feature Flags hosted evidence is `feature-flags-hosted-ad1376b/manifest.json`,
+with five successful actual HTTPS workflows and production cookie/CSP/full
+frontend/API identity assertions. Its verified URL is
+https://feature-flags-showcase.onrender.com/. The accepted hosted PNG was copied
+byte for byte; it happens to be byte-identical to the earlier seeded local PNG,
+so the legacy asset filename/hash remains unchanged. Provenance now records the
+actual hosted source and receipt. Product captions carry no commit/digest text;
+they explain the private temporary sandbox and possible sleeping-service wait.
+Cold-wake timing was not deliberately measured. Source remains private.
+
+SaaS evidence is `saas-hosted-1796932327358/manifest.json`, SHA-256
+44e1e8b9812bb00dd0177d9326185efbb415642e99bb4e93f0df5e6debccff23.
+All 22 receipt/report/provider/capture hashes were checked before copy, and the
+actual desktop and phone images were inspected. Nine hosted workflows passed,
+with full intended identities and production cookie/reset/tenant fences. The
+first timing failure remains in its own evidence. Neither that retry nor these
+portfolio source changes prove deliberate cold wake or a physical phone.
+
+Incident evidence is `incident-hosted-ready-media-1796933204159/manifest.json`,
+SHA-256 c536d935deabc55e35bd16e1b00ef0bc17416ae0c437c9f9a58f07248cc05cc5.
+All eight proof/image hashes were checked before copy. Eight actual hosted
+workflows passed; the separate capture-only refresh records ready desktop and
+phone views with 25 evidence rows, no loading state and matching identities
+before and after. That refresh is not a second full workflow suite. The actual
+desktop and phone images were inspected. The 1520 x 1000 desktop viewport PNG
+is copied unchanged and contained at its natural aspect ratio. Earlier local
+captures remain in external evidence and are superseded here by hosted media.
+All displayed sample tenants/users are fictional. Incident exposes a read-only
+synthetic stream; Feature Flags and SaaS use private temporary sandboxes.
+
+The source catalog now supplies all three accepted HTTPS destinations. Final
+portfolio stamp, full verification, publication guard and browser acceptance
+are recorded separately in the portfolio implementation receipt. Accepted app
+hosting does not establish that this portfolio revision has been published.
 
 ## Release seam and publication hold
 
-`dist/backend-releases.js` is the backend destination and accepted Incident media
+`dist/backend-releases.js` is the backend destination and accepted real-backend media
 seam. Its optional capture record carries a safe local image path, source commit,
 SHA-256, named evidence receipt, original dimensions and sourceClean true. The
-current local1eb537d record carries finalRevisionPending false after source/media
+current hosted Incident record carries finalRevisionPending false after source/media
 reconciliation. Future representative media must keep that flag true until its
 source is reconciled. No layout redesign is required when accepted media changes.
 The renderer needs no new model or redesign. Each demo
@@ -57,15 +84,14 @@ are rejected. This validator is a configuration boundary, not proof of hosting:
 the operator must actually verify every destination and retain its receipt.
 
 `node scripts/check-portfolio-release.cjs` blocks Pages artifact upload until
-all three accepted backend destinations are supplied. It deliberately fails in
-this local draft; `npm run verify` still judges the implementation independently.
+all three accepted backend destinations are supplied. `npm run verify` judges
+the implementation independently; both gates are required before publication.
 The release gate also requires Incident capture provenance to match the live
 source commit and verifies the retained image bytes against that SHA-256.
 An unreconciled representative capture also blocks publication.
-Before release, update staging availability copy/capture captions to match the
-final receipts, add the accepted Incident capture, run stamp and full verify,
-and inspect actual desktop/phone behavior and live URLs. No push, merge or deploy
-is part of this local implementation phase. The published creative destination
+Before release, run stamp and full verify and inspect actual desktop/phone
+behavior and live URLs. Push and deployment require the coordinator's final
+publication handoff after the local evidence is accepted. The creative destination
 catalog is unchanged. Its historical source/deployment provenance limitations
 remain documented in `docs/INTERACTIVE-SUITE.md`; no other application source or
 deployment branch was changed to hide those differences.

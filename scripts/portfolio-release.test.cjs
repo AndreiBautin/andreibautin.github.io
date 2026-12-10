@@ -7,11 +7,11 @@ const crypto = require('node:crypto');
 const { releaseState, checkRelease } = require('./check-portfolio-release.cjs');
 const root = path.resolve(__dirname, '..');
 
-test('retained local captures match their accepted source evidence byte for byte', () => {
+test('retained real-backend captures match their accepted source evidence byte for byte', () => {
   for (const [file, hash] of [
     ['feature-flags-local.png', '44406c51bf7bcfa2e681732fac2a0f651d276954c7688d484076825940503b5b'],
-    ['saas-core-local.png', '313f3108fa1827975fd538c989ebe865f458b2077546b3253d2ec4e7d8897043'],
-    ['incident-intelligence-local.png', '1bbd78a51074b21ef057df51756e27efaf4d8472edc466c35bb4c57d3bafe1ad'],
+    ['saas-core-local.png', '62e9cbc47a847e18e38f8134168284a7c738c3390bf99e6b7756776d798eaf27'],
+    ['incident-intelligence-local.png', '174be35b9eb2f0b635f729cf76027cda41b82e40e8eed2349a8b3e0c188d06fa'],
   ]) {
     const bytes = fs.readFileSync(path.join(root, 'dist/images', file));
     assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), hash, 'reconcile new captures with actual acceptance provenance');

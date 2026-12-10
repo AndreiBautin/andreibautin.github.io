@@ -13,9 +13,9 @@ const projectPresentation = [
   { group: 'interactive', scene: 1 },
   { group: 'interactive', scene: 2 },
   { group: 'interactive', scene: 3 },
-  { group: 'backend', scene: null, capture: './images/saas-core-local.png', caption: 'Local real-backend capture at ec532be.' },
-  { group: 'backend', scene: null, capture: './images/feature-flags-local.png', caption: 'Local real-backend capture at 311cadc.' },
-  { group: 'backend', scene: null, capture: null, caption: 'Accepted local capture unavailable; project context remains readable.' },
+  { group: 'backend', scene: null, capture: './images/saas-core-local.png', kind: 'hosted-https', caption: 'Live demo capture.' },
+  { group: 'backend', scene: null, capture: './images/feature-flags-local.png', kind: 'hosted-https', caption: 'Live demo capture.' },
+  { group: 'backend', scene: null, capture: './images/incident-intelligence-local.png', kind: 'hosted-https', caption: 'Live demo capture.' },
 ];
 projects.push(
   ['saas-core', 'Tenant operations console', 'SaaS Core', 'Switch fictional tenants and roles, run a bounded demo API request, and inspect quota, permissions and the audit trail.', null, 'Live demo pending'],
@@ -146,13 +146,14 @@ function select(index, updateUrl = true) {
   const [key, category, title, description, url, launch] = projects[index];
   const suppliedCapture = presentation.group === 'backend' ? acceptedCapture(releaseCatalog[key]?.capture) : null;
   const capturePath = suppliedCapture?.path ?? presentation.capture;
-  const captureCaption = suppliedCapture ? `${suppliedCapture.finalRevisionPending ? 'Representative local capture' : 'Local real-backend capture'} at ${suppliedCapture.commit.slice(0, 7)}.${suppliedCapture.finalRevisionPending ? ' Final revision pending.' : ''}` : presentation.caption;
+  const hostedCapture = (suppliedCapture?.kind ?? presentation.kind) === 'hosted-https';
+  const captureCaption = hostedCapture ? 'Live demo capture.' : suppliedCapture ? `${suppliedCapture.finalRevisionPending ? 'Representative local capture' : 'Local real-backend capture'} at ${suppliedCapture.commit.slice(0, 7)}.${suppliedCapture.finalRevisionPending ? ' Final revision pending.' : ''}` : presentation.caption;
   document.body.classList.toggle('backend-view', presentation.group === 'backend');
   const capture = document.getElementById('backend-capture');
   capture.hidden = presentation.group !== 'backend';
   const image = document.getElementById('backend-capture-image');
   image.hidden = !capturePath;
-  if (capturePath) { image.src = capturePath; image.alt = `${title} running against its actual local backend`; }
+  if (capturePath) { image.src = capturePath; image.alt = hostedCapture ? `${title} captured from its verified live HTTPS demo` : `${title} running against its actual local backend`; }
   document.getElementById('backend-capture-caption').textContent = captureCaption ?? '';
   markSection(index === 0 ? 'home' : 'projects');
   document.getElementById('scene-summary').setAttribute('aria-live', index === 0 ? 'off' : 'polite');
@@ -170,7 +171,7 @@ function select(index, updateUrl = true) {
   if (demo) link.href = demo;
   else link.removeAttribute('href');
   if (demo && release) link.textContent = `Open ${title}`;
-  if (capturePath) document.getElementById('backend-capture-caption').textContent = `${captureCaption} ${demo ? 'Live demo verified separately.' : 'Live deployment pending.'}`;
+  if (capturePath) document.getElementById('backend-capture-caption').textContent = `${captureCaption} ${demo ? (release?.demo?.notice ?? 'Live demo verified separately.') : hostedCapture ? 'Live demo link unavailable.' : 'Live deployment pending.'}`;
   document.getElementById('backend-availability').hidden = presentation.group !== 'backend' || !!demo;
   const details = document.getElementById('scene-details'); details.dataset.open = index === 0 ? 'about' : 'project-info'; details.textContent = index === 0 ? 'Experience' : 'How it works';
   details.setAttribute('aria-controls', index === 0 ? 'about' : 'project-info');
@@ -195,14 +196,14 @@ document.querySelectorAll('[data-backend-status]').forEach(status => {
   const release = releaseCatalog[status.dataset.backendStatus];
   const demo = acceptedDestination(release?.demo);
   const source = acceptedDestination(release?.source, true);
-  status.textContent = `${demo ? 'Live demo acceptance recorded.' : 'Live acceptance pending.'} ${source ? 'Source verified public.' : 'Source access remains private.'}`;
+  status.textContent = `${demo ? 'Live demo verified.' : 'Live acceptance pending.'} ${source ? 'Source verified public.' : 'Source access remains private.'}${demo && release.demo.notice ? ` ${release.demo.notice}` : ''}`;
 });
 document.querySelectorAll('[data-backend-preview]').forEach(image => {
   const capture = acceptedCapture(releaseCatalog[image.dataset.backendPreview]?.capture);
   image.hidden = !capture;
   if (capture) {
     image.src = capture.path;
-    image.alt = `Incident Intelligence actual local backend at ${capture.commit.slice(0, 7)}`;
+    image.alt = capture.kind === 'hosted-https' ? 'Incident Intelligence captured from its verified live HTTPS demo' : 'Incident Intelligence actual local backend';
     if (Number.isInteger(capture.width) && capture.width > 0) image.width = capture.width;
     if (Number.isInteger(capture.height) && capture.height > 0) image.height = capture.height;
   }

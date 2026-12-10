@@ -7,6 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const { createServer } = require('../serve.cjs');
+const { releaseState } = require('./check-portfolio-release.cjs');
 
 async function main() {
   const sdk = process.argv[2], output = process.argv[3];
@@ -14,6 +15,8 @@ async function main() {
   const { chromium } = require(sdk);
   fs.mkdirSync(output, { recursive: true });
   const root = path.resolve(__dirname, '..');
+  const { releases, destination } = releaseState(root);
+  const expectedDemo = key => destination(releases[key]?.demo);
   const sourceHash = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, 'dist/script.js'))).digest('hex');
   const report = { kind: 'local-headless-Chrome-acceptance', liveAcceptance: false, sourceCommit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), sourceDirty: !!execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }).trim(), scriptSha256: sourceHash, captures: [], results: [] };
   const server = createServer();
@@ -36,12 +39,13 @@ async function main() {
       report.captures.push({ file: groupCapture, sha256: crypto.createHash('sha256').update(fs.readFileSync(path.join(output, groupCapture))).digest('hex') });
       await page.locator('[data-project-group="backend"]').click();
       assert.equal(new URL(page.url()).hash, '#saas-core');
-      assert.equal(await page.locator('#scene-launch').isVisible(), false);
+      assert.equal(await page.locator('#scene-launch').isVisible(), !!expectedDemo('saas-core'));
       await page.waitForFunction(() => document.getElementById('backend-capture-image').naturalWidth > 0);
       for (const key of ['saas-core', 'feature-flags', 'incident-intelligence']) {
         await page.goto(`http://127.0.0.1:4357/#${key}`);
         await page.waitForFunction(() => document.body.classList.contains('backend-view'));
-        assert.equal(await page.locator('#scene-launch').isVisible(), false);
+        assert.equal(await page.locator('#scene-launch').isVisible(), !!expectedDemo(key));
+        if (expectedDemo(key)) assert.equal(await page.locator('#scene-launch').getAttribute('href'), expectedDemo(key));
         assert.equal(await page.locator('[data-backend-demo]:visible').count(), 0);
         assert.equal(await page.locator('.scene-picker:visible').count(), 1);
         const geometry = await page.locator('#projects').evaluate(nav => {
