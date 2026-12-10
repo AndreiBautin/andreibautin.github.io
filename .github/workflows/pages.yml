@@ -18,6 +18,9 @@ jobs:
           persist-credentials: false
       - name: Verify static site
         run: npm run verify
+      - name: Require accepted backend destinations before publication
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: node scripts/check-portfolio-release.cjs
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

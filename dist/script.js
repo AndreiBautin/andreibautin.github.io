@@ -6,6 +6,27 @@ const projects = [
   ['nacre', 'Liquid sculpture studio', 'NACRE', 'Shape slime, clay, or ice. Move, sculpt, slice, and smooth directly.', 'https://liquid-sculpture-studio.andreibautin94.chatgpt.site/', 'Open NACRE'],
   ['pelagic', 'Interactive ocean life', 'PELAGIC', 'Explore a luminous jellyfish, manta, and hammerhead, and shape each animal\'s appearance.', 'https://pelagic.andreibautin94.chatgpt.site/', 'Open PELAGIC'],
 ];
+// Project identity is independent from renderer targets 0-8. Backend projects
+// deliberately have no particle target; their real retained capture is the stage.
+const projectPresentation = [
+  { group: null, scene: 0 },
+  { group: 'interactive', scene: 1 },
+  { group: 'interactive', scene: 2 },
+  { group: 'interactive', scene: 3 },
+  { group: 'backend', scene: null, capture: './images/saas-core-local.png', caption: 'Local real-backend capture at ec532be.' },
+  { group: 'backend', scene: null, capture: './images/feature-flags-local.png', caption: 'Local real-backend capture at 311cadc.' },
+  { group: 'backend', scene: null, capture: null, caption: 'New implementation capture pending browser acceptance. No preview is advertised.' },
+];
+projects.push(
+  ['saas-core', 'Tenant operations console', 'SaaS Core', 'Switch fictional tenants and roles, run a bounded demo API request, and inspect quota, permissions and the audit trail.', null, 'Live demo pending'],
+  ['feature-flags', 'Release decision console', 'Feature Flags', 'Preview an audience, inspect the backend decision trace, publish a release, and roll back as a new version.', null, 'Live demo pending'],
+  ['incident-intelligence', 'Diagnostic console', 'Incident Intelligence', 'Follow an error burst from the incident queue through its timeline, source evidence and labeled generated investigation guidance.', null, 'Live demo pending'],
+);
+let projectGroupsOpen = false;
+// An unavailable catalog must hide destinations, not break local navigation.
+const releaseCatalog = typeof backendReleases === 'undefined' ? {} : backendReleases;
+const acceptedDestination = typeof acceptedBackendDestination === 'function' ? acceptedBackendDestination : () => null;
+const groupButtons = [...document.querySelectorAll('[data-project-group]')];
 // The exact local portfolio origin, http://127.0.0.1:4357 or http://localhost:4357.
 // Anything unreadable or any other origin, lookalikes included, is not local.
 const onLocalPortfolio = (() => {
@@ -58,13 +79,30 @@ function placeNavigation() {
   }
   const standaloneBack = target?.querySelector?.('.work-back');
   if (standaloneBack) standaloneBack.hidden = true;
-  document.getElementById('scene-home').setAttribute('aria-label', phoneViewport?.matches && !projectPanel.hidden ? 'Back to project' : 'Back to home');
+  document.getElementById('scene-home').setAttribute('aria-label', phoneViewport?.matches && !projectPanel.hidden ? 'Back to project' : currentProject !== 0 && workMode === null && fallbackMode === null ? 'Back to project groups' : 'Back to home');
 }
 phoneViewport?.addEventListener('change', placeNavigation);
 function backOneLevel() {
   if (phoneViewport?.matches && !projectPanel.hidden) { closeProjectDetails(true); return; }
+  if (currentProject !== 0 && workMode === null && fallbackMode === null) { showProjectGroups(); document.getElementById('project-groups').focus({ preventScroll: true }); return; }
   select(0); document.getElementById('welcome-resume').focus({ preventScroll: true });
 }
+function showProjectGroups(updateUrl = true) {
+  select(0, false);
+  projectGroupsOpen = true;
+  markSection('projects');
+  document.getElementById('project-groups').hidden = false;
+  document.getElementById('welcome-sections').hidden = true;
+  document.getElementById('scene-category').textContent = 'Projects';
+  document.getElementById('scene-title').textContent = 'Choose a field';
+  document.getElementById('scene-description').textContent = 'Backend systems with real server decisions. Interactive experiences with directly explorable models.';
+  document.getElementById('scene-launch').hidden = true;
+  if (updateUrl) history.replaceState(null, '', '#projects');
+}
+groupButtons.forEach(button => button.addEventListener('click', () => {
+  select(button.dataset.projectGroup === 'backend' ? 4 : 1);
+  document.getElementById('scene-title').focus({ preventScroll: true });
+}));
 function closeProjectDetails(restoreFocus = false) {
   if (!projectPanel.hidden) readingScroll = projectPanel.scrollTop;
   projectPanel.hidden = true;
@@ -101,17 +139,35 @@ function select(index, updateUrl = true) {
   closeProjectDetails();
   if (currentProject !== index) { readingStep = 'overview'; readingScroll = 0; }
   currentProject = index; workMode = null; fallbackMode = null;
+  projectGroupsOpen = false;
+  document.getElementById('project-groups').hidden = true;
+  const presentation = projectPresentation[index];
+  document.body.classList.toggle('backend-view', presentation.group === 'backend');
+  const capture = document.getElementById('backend-capture');
+  capture.hidden = presentation.group !== 'backend';
+  const image = document.getElementById('backend-capture-image');
+  image.hidden = !presentation.capture;
+  if (presentation.capture) { image.src = presentation.capture; image.alt = `${projects[index][2]} running against its actual local backend`; }
+  document.getElementById('backend-capture-caption').textContent = presentation.caption ?? '';
   markSection(index === 0 ? 'home' : 'projects');
   document.getElementById('scene-summary').setAttribute('aria-live', index === 0 ? 'off' : 'polite');
   document.body.classList.remove('work-view', 'work-fallback');
   dispatchEvent(new CustomEvent('portfolio:mode', { detail: { mode: null } }));
   const [key, category, title, description, url, launch] = projects[index];
   document.body.classList.toggle('project-view', index !== 0);
-  buttons.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.scene) === index)));
+  buttons.forEach(button => { button.setAttribute('aria-pressed', String(Number(button.dataset.scene) === index)); button.hidden = projectPresentation[Number(button.dataset.scene)]?.group !== presentation.group; });
   document.getElementById('scene-category').textContent = category;
   document.getElementById('scene-title').textContent = title;
   document.getElementById('scene-description').textContent = description;
   const link = document.getElementById('scene-launch'); link.href = url; link.textContent = launch;
+  const release = presentation.group === 'backend' ? releaseCatalog[key] : null;
+  const demo = release ? acceptedDestination(release.demo) : url;
+  link.hidden = !demo;
+  if (demo) link.href = demo;
+  else link.removeAttribute('href');
+  if (demo && release) link.textContent = `Open ${title}`;
+  if (presentation.capture) document.getElementById('backend-capture-caption').textContent = `${presentation.caption} ${demo ? 'Live demo verified separately.' : 'Live deployment pending.'}`;
+  document.getElementById('backend-availability').hidden = presentation.group !== 'backend' || !!demo;
   const details = document.getElementById('scene-details'); details.dataset.open = index === 0 ? 'about' : 'project-info'; details.textContent = index === 0 ? 'Experience' : 'How it works';
   details.setAttribute('aria-controls', index === 0 ? 'about' : 'project-info');
   details.hidden = index === 0;
@@ -122,8 +178,21 @@ function select(index, updateUrl = true) {
   document.querySelectorAll('[data-project-note]').forEach(note => { note.hidden = Number(note.dataset.projectNote) !== index; });
   if (keepDetails && index !== 0) openProjectDetails(false);
   if (updateUrl) history.replaceState(null, '', index === 0 ? location.pathname : `#${key}`);
-  dispatchEvent(new CustomEvent('portfolio:scene', { detail: { index } }));
+  dispatchEvent(new CustomEvent('portfolio:scene', { detail: { index: presentation.scene ?? 0 } }));
 }
+document.querySelectorAll('[data-backend-demo], [data-backend-source]').forEach(link => {
+  const source = link.hasAttribute('data-backend-source');
+  const release = releaseCatalog[source ? link.dataset.backendSource : link.dataset.backendDemo];
+  const url = acceptedDestination(source ? release?.source : release?.demo, source);
+  link.hidden = !url;
+  if (url) link.href = url;
+});
+document.querySelectorAll('[data-backend-status]').forEach(status => {
+  const release = releaseCatalog[status.dataset.backendStatus];
+  const demo = acceptedDestination(release?.demo);
+  const source = acceptedDestination(release?.source, true);
+  status.textContent = `${demo ? 'Live demo acceptance recorded.' : 'Live acceptance pending.'} ${source ? 'Source verified public.' : 'Source access remains private.'}`;
+});
 buttons.forEach(button => button.addEventListener('click', () => select(Number(button.dataset.scene))));
 for (const control of new Set([document.querySelector('[data-home]'), document.getElementById('scene-home')].filter(Boolean))) control.addEventListener('click', event => {
   if (event.defaultPrevented || event.button > 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -131,7 +200,7 @@ for (const control of new Set([document.querySelector('[data-home]'), document.g
 });
 for (const link of [document.querySelector('[data-projects]'), document.getElementById('welcome-projects')]) link?.addEventListener('click', event => {
   if (event.defaultPrevented || event.button > 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  event.preventDefault(); select(currentProject || 1); document.getElementById('projects').focus({ preventScroll: true });
+  event.preventDefault(); showProjectGroups(); document.getElementById('project-groups').focus({ preventScroll: true });
 });
 document.getElementById('scene-launch').addEventListener('click', event => {
   if (currentProject !== 0 || workMode !== null || fallbackMode !== null || event.defaultPrevented || event.button > 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !document.body.classList.contains('work-ui-ready')) return;
@@ -141,11 +210,11 @@ document.getElementById('scene-launch').addEventListener('click', event => {
 const homePreviews = [
   ['welcome-resume', 'Resume', 'Career & credentials', 'Explore my career milestones, Azure certifications and the full resume.'],
   ['welcome-experience', 'Experience', 'Engineering in practice', 'Explore the problem, my contribution and the outcome across three professional projects.'],
-  ['welcome-projects', 'Projects', 'Independent experiments', 'Explore TERRA, NACRE and PELAGIC, then open their working applications.'],
+  ['welcome-projects', 'Projects', 'Systems & experiences', 'Explore backend systems and interactive experiences, with real workflow notes and project context.'],
   ['welcome-contact', 'Contact', 'Get in touch', 'Find my email, LinkedIn and GitHub, or download the full resume.'],
 ];
 function welcomePreview(copy) {
-  if (currentProject !== 0 || workMode !== null || fallbackMode !== null) return;
+  if (projectGroupsOpen || currentProject !== 0 || workMode !== null || fallbackMode !== null) return;
   const [category, title, description] = copy;
   document.getElementById('scene-category').textContent = category;
   document.getElementById('scene-title').textContent = title;
@@ -165,6 +234,11 @@ function fromHash(event) {
   if (workModes.includes(mode)) {
     if (document.getElementById('about').open) document.getElementById('about').close();
     fallbackMode = mode; workMode = null;
+    projectGroupsOpen = false;
+    document.getElementById('project-groups').hidden = true;
+    document.getElementById('backend-capture').hidden = true;
+    document.getElementById('backend-availability').hidden = true;
+    document.body.classList.remove('backend-view');
     document.body.classList.remove('work-view', 'project-view');
     document.body.classList.add('work-fallback');
     markSection(mode === 'career' ? 'resume' : mode === 'contact' ? 'contact' : 'experience');
@@ -186,7 +260,9 @@ function fromHash(event) {
     return;
   }
   if (location.hash === '#construct') { select(2, false); return; }
-  if (location.hash === '#projects') { select(currentProject || 1, false); if (event?.type === 'hashchange') document.getElementById('projects').focus({ preventScroll: true }); return; }
+  if (location.hash === '#projects') { showProjectGroups(false); if (event?.type === 'hashchange') document.getElementById('project-groups').focus({ preventScroll: true }); return; }
+  if (location.hash === '#backend-systems') { select(4, false); return; }
+  if (location.hash === '#interactive-experiences') { select(1, false); return; }
   select(Math.max(0, projects.findIndex(project => `#${project[0]}` === location.hash)), false);
 }
 addEventListener('hashchange', fromHash); fromHash();
@@ -204,6 +280,11 @@ addEventListener('portfolio:mode', event => {
   if (!workModes.includes(mode)) return;
   if (document.getElementById('about').open) document.getElementById('about').close();
   closeProjectDetails();
+  projectGroupsOpen = false;
+  document.getElementById('project-groups').hidden = true;
+  document.getElementById('backend-capture').hidden = true;
+  document.getElementById('backend-availability').hidden = true;
+  document.body.classList.remove('backend-view');
   fallbackMode = null; document.body.classList.remove('work-fallback');
   workMode = mode; document.body.classList.add('work-view');
   document.getElementById('welcome-sections').hidden = true;
@@ -241,7 +322,7 @@ addEventListener('keydown', event => {
   if (!event.defaultPrevented && event.key === 'Escape' && document.getElementById('about').open) { document.getElementById('about').close(); return; }
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
   if (!projectPanel.hidden && event.key === 'Escape') { closeProjectDetails(true); return; }
-  if (phoneViewport?.matches && event.key === 'Escape' && (currentProject !== 0 || workMode !== null || fallbackMode !== null)) { backOneLevel(); return; }
+  if (phoneViewport?.matches && event.key === 'Escape' && (projectGroupsOpen || currentProject !== 0 || workMode !== null || fallbackMode !== null)) { backOneLevel(); return; }
   if ((workMode !== null || fallbackMode !== null) && event.key === 'Escape') { select(currentProject || 1); return; }
   const index = ['1', '2', '3', '4'].indexOf(event.key);
   if (index >= 0) document.querySelectorAll('[data-section-link]')[index]?.click();

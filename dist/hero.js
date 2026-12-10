@@ -193,7 +193,7 @@ try {
     if (motion.matches || instant) { uniforms.uMorph.value = 1; transitionStart = null; uniforms.uNameWeight.value = index === 0 ? 1 : 0; uniforms.uJelly.value = index === 3 ? 1 : 0; syncFlow(); render(); }
   }
   function draw(now) {
-    if (document.hidden) { frame = 0; last = null; return; }
+    if (document.hidden || document.body.classList.contains('backend-view')) { frame = 0; last = null; return; }
     const elapsed = last === null ? 0 : (now - last) / 1000, dt = Math.min(elapsed, .05); last = now; time += dt; uniforms.uTime.value = time;
     uniforms.uArrival.value = Math.min(1, uniforms.uArrival.value + dt * 1.05);
     const follow = 1 - Math.exp(-dt * 4);
@@ -215,7 +215,7 @@ try {
     if (motion.matches) { uniforms.uArrival.value = 1; uniforms.uMorph.value = 1; transitionStart = null; render(); }
     else if (!document.hidden) frame = requestAnimationFrame(draw);
   }
-  addEventListener('portfolio:scene', event => change(event.detail?.index, event.detail?.instant === true));
+  addEventListener('portfolio:scene', event => { change(event.detail?.index, event.detail?.instant === true); resume(); });
   addEventListener('portfolio:career-step', event => {
     const index = event.detail?.index;
     if (!Number.isInteger(index) || index < 0 || index > 2) return;
@@ -294,7 +294,7 @@ try {
   const initialRoute = location.hash.slice(1).replace(/^work-/, '');
   const routeMode = initialRoute === 'resume' ? 'career' : initialRoute === 'experience' ? 'knowledge' : initialRoute;
   const initialWork = ['knowledge', 'replication', 'payments', 'career', 'contact'].indexOf(initialMode === 'projects' || !initialMode ? routeMode : initialMode);
-  const initialIndex = initialWork >= 0 ? 4 + initialWork : Number(document.querySelector('[data-scene][aria-pressed="true"]')?.dataset.scene ?? 0);
+  const initialIndex = initialWork >= 0 ? 4 + initialWork : Number(document.querySelector('[data-renderer-scene][aria-pressed="true"]')?.dataset.rendererScene ?? 0);
   uniforms.uArrival.value = initialIndex === 0 && !motion.matches ? 0 : 1;
   resize(); change(initialIndex, true); render(); document.body.classList.add('field-ready'); resume(); dispatchEvent(new CustomEvent('portfolio:graphics-ready'));
 } catch { document.body.classList.remove('field-ready'); document.body.classList.add('field-unavailable'); status.textContent = 'Explore a project below.'; }

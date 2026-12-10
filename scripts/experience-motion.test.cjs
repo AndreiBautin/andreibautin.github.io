@@ -24,7 +24,7 @@ function frames() {
   const values = Object.fromEntries(['uTime', 'uArrival', 'uMotion', 'uNameWeight', 'uJelly', 'uFlow', 'uFlowWork', 'uSpin', 'uMorph', 'uForce'].map(key => [key, { value: 0 }]));
   values.uPointer = { value: { lerp() {} } };
   const context = vm.createContext({
-    Math, uniforms: values, document: { hidden: false }, active: 4,
+    Math, uniforms: values, document: { hidden: false, body: { classList: { contains: () => false } } }, active: 4,
     transitionStart: 0, transitionDuration: 1.45, time: 0, last: 0, frame: 0, lowFrames: 0,
     effectiveCount: 42000, overlay: false,
     motion: { matches: false }, pointer: {}, status: {}, render() {},
@@ -67,6 +67,17 @@ test('hidden frames do not advance flow time or identity', () => {
   assert.equal(state.time, 0);
   assert.equal(state.uniforms.uFlow.value, 0);
   assert.equal(state.uniforms.uFlowWork.value, 0);
+});
+
+test('backend capture stages pause the hidden particle renderer', () => {
+  const run = frames(), state = run.context;
+  state.document.body.classList.contains = name => name === 'backend-view';
+  run.tick(100);
+  assert.equal(state.time, 0);
+  assert.equal(state.frame, 0);
+  state.document.body.classList.contains = () => false;
+  run.tick(2);
+  assert(state.time > 0, 'creative stages can resume');
 });
 
 test('Resume joins the gated flow loop and pauses with hidden frames', () => {
@@ -174,7 +185,7 @@ test('renderer initializes direct work routes and the welcome name without a tou
   const begin = source.lastIndexOf('  const initialMode =');
   const end = source.indexOf('\n} catch', begin);
   assert(begin > 0 && end > begin);
-  for (const [selected, mode, hash, expected] of [[null, 'career', '', 7], [null, null, '#resume', 7], [null, null, '#work-payments', 6], [{ dataset: { scene: '2' } }, null, '#nacre', 2], [null, null, '', 0]]) {
+  for (const [selected, mode, hash, expected] of [[null, 'career', '', 7], [null, null, '#resume', 7], [null, null, '#work-payments', 6], [{ dataset: { rendererScene: '2' } }, null, '#nacre', 2], [null, null, '', 0]]) {
     const calls = [];
     const context = vm.createContext({
       document: {

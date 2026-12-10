@@ -29,7 +29,7 @@ module.exports = [
   ['byte budgets', (c) => {
     const gz = (files) => files.reduce((sum, f) => sum + gzipSize(c.bytes('dist/' + f)), 0);
     for (const [name, files, limit] of [
-      ['critical path', ['index.html', 'styles.css', 'script.js'], 30_000],
+      ['critical path', ['index.html', 'styles.css', 'backend-releases.js', 'script.js'], 30_000],
       ['hero visual', ['hero.js', 'particle-shapes.js', 'work-shapes.js', 'tech-marks.js', 'vendor/three.hero.min.js'], 150_000],
       ['immersive extensions', ['story.js', 'work-ui.js', 'work-ui.css'], 30_000],
     ]) { const size = gz(files); assert(size <= limit, `${name} is ${size} B gzipped, over its ${limit} B budget`); }

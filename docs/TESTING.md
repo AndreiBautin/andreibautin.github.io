@@ -1,5 +1,14 @@
 # Testing
 
+Project grouping adds shipped-script regressions for the two group levels,
+all three backend routes, Back/Escape, notes/focus retention, explicit renderer
+mapping, late module readiness and unavailable destinations. Release tests prove
+partial acceptance data cannot reach Pages artifact upload. See
+`docs/PROJECT-GROUPS.md` for actual capture provenance and deployment limits.
+These tests deliberately do not certify hosting, source visibility, physical
+phone input or GPU appearance. Real desktop/phone browser acceptance and final
+live destination readback are separate evidence requirements.
+
 The [November 29 mobile review](MOBILE-REVIEW.md) records the actual responsive
 viewport checks and their limits. Layout acceptance uses supported native
 browser controls; existing unit checks do not establish physical iPhone behavior.

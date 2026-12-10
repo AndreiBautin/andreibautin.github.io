@@ -1,5 +1,13 @@
 # Architecture
 
+Project grouping now has an explicit parent stage. A Projects click enters
+`dist/script.js` showProjectGroups, a group choice selects semantic project
+metadata, and select updates its caption, field notes and optional verified
+destination from `dist/backend-releases.js`. Creative projects dispatch their
+explicit particle target to `dist/hero.js`; backend entries show retained real
+captures and pause the hidden renderer. No backend entry is interpreted as a
+professional target. See `docs/PROJECT-GROUPS.md` for routes and release limits.
+
 A static site with no domain layer: nothing here has rules beyond showing
 the resume, so there are no layers. `dist/` is published to GitHub Pages
 unchanged; the scripts in `scripts/` generate parts of it ahead of time and

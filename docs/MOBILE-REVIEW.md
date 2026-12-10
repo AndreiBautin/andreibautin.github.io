@@ -1,5 +1,19 @@
 # Mobile portfolio review
 
+## Local unpublished project grouping
+
+Projects adds Backend systems / Interactive experiences at the parent level.
+Each group, its three project choices, and note steps replace the same bottom
+row. Back closes notes to the selected project, then returns to groups, then
+Home. Backend captures occupy the model band, while creative models remain
+draggable. Local headless Chrome acceptance covers 1280 x 800, 390 x 844,
+320 x 568 and 844 x 390: group/project routes, notes return, one visible picker,
+no page overflow, real capture loading, fallback and actual WebGL pause/resume.
+Retained screenshots and exact source state live in the external showcase
+evidence manifest. This does not establish physical phone/Safari or deployed
+acceptance; the historical checks below do not certify the new grouping. See
+[project groups](PROJECT-GROUPS.md) for release and evidence boundaries.
+
 ## Current refinement: focused career and case-study stages
 
 The repeated PDF/Contact action rows are removed from Career milestones and

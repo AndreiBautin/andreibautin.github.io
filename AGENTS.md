@@ -1,5 +1,14 @@
 # Portfolio decisions
 
+- Projects has a group parent level and three choices per group. Keep semantic
+  project identity separate from particle targets: backend entries have no
+  model, creative targets stay 1-3, professional targets stay 4-8. Phone Back
+  closes notes, then returns to groups, then Home. Only one bottom row appears.
+- Backend destination release data lives in dist/backend-releases.js. Never
+  replace null with guessed/local URLs or advertise private source as public.
+  The Pages release check intentionally blocks this unpublished draft until
+  all three actual live acceptance receipts exist. Do not bypass it to deploy.
+
 - Career milestones and Experience case-study stages show their content without
   persistent PDF/Contact action rows. Download and contact actions belong to
   Contact; preserve the approved PDF and Home's native Resume-link fallback.

@@ -206,6 +206,9 @@ test('landscape phones keep the section row at the bottom beside the model', () 
 });
 
 test('phone navigation changes stay out of desktop rules', () => {
-  const outside = css.replace(mobile, '').replace(landscape, '');
+  let outside = css;
+  // More than one bounded phone block may extend the stage. Strip every such
+  // block, preserving the assertion that phone variables never escape them.
+  for (const header of [MOBILE, LANDSCAPE]) while (outside.includes(header)) outside = outside.replace(header + block(outside, header) + '}', '');
   assert.doesNotMatch(outside, /--section-row|--scene-row-bottom|--copy-bottom/);
 });

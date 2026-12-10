@@ -25,7 +25,7 @@ function shippedNotes() {
   return [...dialog.matchAll(/<article data-project-note="(\d)"[^>]*>([\s\S]*?)<\/article>/g)].map(([, note, body]) => ({
     note: Number(note),
     links: [...body.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map(([, href, text]) => ({ href, text })),
-  }));
+  })).filter(note => note.note <= 3);
 }
 
 function run(loc) {

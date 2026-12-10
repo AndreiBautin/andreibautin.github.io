@@ -1,5 +1,11 @@
 # Andrei Bautin portfolio
 
+This branch contains **local unpublished project grouping**: Backend systems
+(SaaS Core, Feature Flags, Incident Intelligence) and Interactive experiences
+(TERRA, NACRE, PELAGIC). Backend links remain unavailable until actual secure
+live acceptance supplies the release catalog; Pages publication is gated.
+See [project groups and release evidence](docs/PROJECT-GROUPS.md).
+
 Public portfolio: https://andreibautin.github.io/ — no login required.
 
 An extruded particle name shares a scene with a planet, folded ribbon, and
