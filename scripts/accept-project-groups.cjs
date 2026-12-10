@@ -49,6 +49,10 @@ async function main() {
         });
         assert(geometry.x >= 0 && geometry.right <= geometry.width + 1 && geometry.bottom <= geometry.height + 1, JSON.stringify(geometry));
         assert(geometry.pageWidth <= geometry.width + 1 && geometry.pageHeight <= geometry.height + 1, 'single stage must not overflow the page');
+        if (viewport.width <= 600 || viewport.width <= 1000 && viewport.height <= 500) {
+          const clearance = await page.evaluate(() => ({ captureTop: document.getElementById('backend-capture').getBoundingClientRect().top, backBottom: document.getElementById('scene-home').getBoundingClientRect().bottom }));
+          assert(clearance.captureTop >= clearance.backBottom + 3, 'the Back hit area must not overlay the real backend capture');
+        }
         await page.locator('#scene-details').click();
         await page.locator('[data-detail-step="build"]').click();
         assert.equal(await page.locator('#project-info').isVisible(), true);
