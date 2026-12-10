@@ -24,7 +24,7 @@ function shippedNotes() {
   const dialog = html.match(/<aside id="project-info"[\s\S]*?<\/aside>/)[0];
   return [...dialog.matchAll(/<article data-project-note="(\d)"[^>]*>([\s\S]*?)<\/article>/g)].map(([, note, body]) => ({
     note: Number(note),
-    links: [...body.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map(([, href, text]) => ({ href, text })),
+    links: [...body.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(([, href, text]) => ({ href, text })),
   })).filter(note => note.note <= 3);
 }
 
@@ -111,9 +111,9 @@ test('the shipped links are the published demo URLs', () => {
   const notes = shippedNotes();
   assert.deepEqual(notes.map(n => n.note), [1, 2, 3]);
   notes.forEach(({ links }, i) => assert.equal(links[0].href, PUBLIC[order[i]], `${order[i]} details link`));
-  assert.deepEqual(notes[0].links[1], { href: 'https://github.com/AndreiBautin/planet-generator', text: 'Source' });
-  assert.deepEqual(notes[1].links[1], { href: 'https://github.com/AndreiBautin/nacre', text: 'Source' });
-  assert.deepEqual(notes[2].links[1], { href: 'https://github.com/AndreiBautin/pelagic', text: 'Source' });
+  assert.deepEqual(notes[0].links[1], { href: 'https://github.com/AndreiBautin/planet-generator/tree/07b0772b697171f27c27655e673605269f4b3aa2', text: 'Source' });
+  assert.deepEqual(notes[1].links[1], { href: 'https://github.com/AndreiBautin/nacre', text: 'Project repository' }, 'unknown live revision must not hide legitimate project access');
+  assert.deepEqual(notes[2].links[1], { href: 'https://github.com/AndreiBautin/pelagic', text: 'Project repository' }, 'public project access remains distinct from exact live source');
   // noscript keeps the published URLs; it never runs script.js.
   const noscript = html.match(/<noscript>[\s\S]*?<\/noscript>/)[0];
   for (const url of Object.values(PUBLIC)) assert(noscript.includes(`href="${url}"`), url);

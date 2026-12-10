@@ -15,17 +15,18 @@ const projectPresentation = [
   { group: 'interactive', scene: 3 },
   { group: 'backend', scene: null, capture: './images/saas-core-local.png', caption: 'Local real-backend capture at ec532be.' },
   { group: 'backend', scene: null, capture: './images/feature-flags-local.png', caption: 'Local real-backend capture at 311cadc.' },
-  { group: 'backend', scene: null, capture: null, caption: 'New implementation capture pending browser acceptance. No preview is advertised.' },
+  { group: 'backend', scene: null, capture: null, caption: 'Accepted local capture unavailable; project context remains readable.' },
 ];
 projects.push(
   ['saas-core', 'Tenant operations console', 'SaaS Core', 'Switch fictional tenants and roles, run a bounded demo API request, and inspect quota, permissions and the audit trail.', null, 'Live demo pending'],
   ['feature-flags', 'Release decision console', 'Feature Flags', 'Preview an audience, inspect the backend decision trace, publish a release, and roll back as a new version.', null, 'Live demo pending'],
-  ['incident-intelligence', 'Diagnostic console', 'Incident Intelligence', 'Follow an error burst from the incident queue through its timeline, source evidence and labeled generated investigation guidance.', null, 'Live demo pending'],
+  ['incident-intelligence', 'Diagnostic console', 'Incident Intelligence', 'Follow synthetic source records into a persisted incident, selected timeline and evidence, then inspect a labeled deterministic summary and suggested checks.', null, 'Live demo pending'],
 );
 let projectGroupsOpen = false;
 // An unavailable catalog must hide destinations, not break local navigation.
 const releaseCatalog = typeof backendReleases === 'undefined' ? {} : backendReleases;
 const acceptedDestination = typeof acceptedBackendDestination === 'function' ? acceptedBackendDestination : () => null;
+const acceptedCapture = typeof acceptedBackendCapture === 'function' ? acceptedBackendCapture : () => null;
 const groupButtons = [...document.querySelectorAll('[data-project-group]')];
 // The exact local portfolio origin, http://127.0.0.1:4357 or http://localhost:4357.
 // Anything unreadable or any other origin, lookalikes included, is not local.
@@ -142,18 +143,21 @@ function select(index, updateUrl = true) {
   projectGroupsOpen = false;
   document.getElementById('project-groups').hidden = true;
   const presentation = projectPresentation[index];
+  const [key, category, title, description, url, launch] = projects[index];
+  const suppliedCapture = presentation.group === 'backend' ? acceptedCapture(releaseCatalog[key]?.capture) : null;
+  const capturePath = suppliedCapture?.path ?? presentation.capture;
+  const captureCaption = suppliedCapture ? `${suppliedCapture.finalRevisionPending ? 'Representative local capture' : 'Local real-backend capture'} at ${suppliedCapture.commit.slice(0, 7)}.${suppliedCapture.finalRevisionPending ? ' Final revision pending.' : ''}` : presentation.caption;
   document.body.classList.toggle('backend-view', presentation.group === 'backend');
   const capture = document.getElementById('backend-capture');
   capture.hidden = presentation.group !== 'backend';
   const image = document.getElementById('backend-capture-image');
-  image.hidden = !presentation.capture;
-  if (presentation.capture) { image.src = presentation.capture; image.alt = `${projects[index][2]} running against its actual local backend`; }
-  document.getElementById('backend-capture-caption').textContent = presentation.caption ?? '';
+  image.hidden = !capturePath;
+  if (capturePath) { image.src = capturePath; image.alt = `${title} running against its actual local backend`; }
+  document.getElementById('backend-capture-caption').textContent = captureCaption ?? '';
   markSection(index === 0 ? 'home' : 'projects');
   document.getElementById('scene-summary').setAttribute('aria-live', index === 0 ? 'off' : 'polite');
   document.body.classList.remove('work-view', 'work-fallback');
   dispatchEvent(new CustomEvent('portfolio:mode', { detail: { mode: null } }));
-  const [key, category, title, description, url, launch] = projects[index];
   document.body.classList.toggle('project-view', index !== 0);
   buttons.forEach(button => { button.setAttribute('aria-pressed', String(Number(button.dataset.scene) === index)); button.hidden = projectPresentation[Number(button.dataset.scene)]?.group !== presentation.group; });
   document.getElementById('scene-category').textContent = category;
@@ -166,7 +170,7 @@ function select(index, updateUrl = true) {
   if (demo) link.href = demo;
   else link.removeAttribute('href');
   if (demo && release) link.textContent = `Open ${title}`;
-  if (presentation.capture) document.getElementById('backend-capture-caption').textContent = `${presentation.caption} ${demo ? 'Live demo verified separately.' : 'Live deployment pending.'}`;
+  if (capturePath) document.getElementById('backend-capture-caption').textContent = `${captureCaption} ${demo ? 'Live demo verified separately.' : 'Live deployment pending.'}`;
   document.getElementById('backend-availability').hidden = presentation.group !== 'backend' || !!demo;
   const details = document.getElementById('scene-details'); details.dataset.open = index === 0 ? 'about' : 'project-info'; details.textContent = index === 0 ? 'Experience' : 'How it works';
   details.setAttribute('aria-controls', index === 0 ? 'about' : 'project-info');
@@ -192,6 +196,16 @@ document.querySelectorAll('[data-backend-status]').forEach(status => {
   const demo = acceptedDestination(release?.demo);
   const source = acceptedDestination(release?.source, true);
   status.textContent = `${demo ? 'Live demo acceptance recorded.' : 'Live acceptance pending.'} ${source ? 'Source verified public.' : 'Source access remains private.'}`;
+});
+document.querySelectorAll('[data-backend-preview]').forEach(image => {
+  const capture = acceptedCapture(releaseCatalog[image.dataset.backendPreview]?.capture);
+  image.hidden = !capture;
+  if (capture) {
+    image.src = capture.path;
+    image.alt = `Incident Intelligence actual local backend at ${capture.commit.slice(0, 7)}`;
+    if (Number.isInteger(capture.width) && capture.width > 0) image.width = capture.width;
+    if (Number.isInteger(capture.height) && capture.height > 0) image.height = capture.height;
+  }
 });
 buttons.forEach(button => button.addEventListener('click', () => select(Number(button.dataset.scene))));
 for (const control of new Set([document.querySelector('[data-home]'), document.getElementById('scene-home')].filter(Boolean))) control.addEventListener('click', event => {

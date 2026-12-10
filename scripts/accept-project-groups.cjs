@@ -31,6 +31,7 @@ async function main() {
       const groupRows = await page.locator('.scene-picker:visible').count();
       assert.equal(groupRows, 1);
       const groupCapture = `${viewport.width}x${viewport.height}-groups.png`;
+      await page.mouse.move(0, 0);
       await page.screenshot({ path: path.join(output, groupCapture) });
       report.captures.push({ file: groupCapture, sha256: crypto.createHash('sha256').update(fs.readFileSync(path.join(output, groupCapture))).digest('hex') });
       await page.locator('[data-project-group="backend"]').click();
@@ -67,11 +68,13 @@ async function main() {
         assert.equal(await page.locator('[data-detail-step="build"]').getAttribute('aria-pressed'), 'true');
         if (key === 'feature-flags') {
           const notesCapture = `${viewport.width}x${viewport.height}-notes.png`;
+          await page.mouse.move(0, 0);
           await page.screenshot({ path: path.join(output, notesCapture) });
           report.captures.push({ file: notesCapture, sha256: crypto.createHash('sha256').update(fs.readFileSync(path.join(output, notesCapture))).digest('hex') });
         }
         await page.locator('#close-project-details').click();
         const capture = `${viewport.width}x${viewport.height}-${key}.png`;
+        await page.mouse.move(0, 0);
         await page.screenshot({ path: path.join(output, capture) });
         report.captures.push({ file: capture, sha256: crypto.createHash('sha256').update(fs.readFileSync(path.join(output, capture))).digest('hex') });
         await page.locator('#scene-home').click();
@@ -86,6 +89,7 @@ async function main() {
       assert.equal(await page.locator('#backend-capture').isVisible(), false);
       assert.equal(await page.locator('#scene-launch').isVisible(), true);
       const creativeCapture = `${viewport.width}x${viewport.height}-creative.png`;
+      await page.mouse.move(0, 0);
       await page.screenshot({ path: path.join(output, creativeCapture) });
       report.captures.push({ file: creativeCapture, sha256: crypto.createHash('sha256').update(fs.readFileSync(path.join(output, creativeCapture))).digest('hex') });
       await page.goto('http://127.0.0.1:4357/#construct');
@@ -95,6 +99,34 @@ async function main() {
       report.results.push({ viewport, groupHierarchy: true, backendDirectRoutes: true, notesRestore: true, noPageOverflow: true, creativeReturn: true, runtimeErrors: errors });
       await context.close();
     }
+    // Real browser touch emulation, separate from viewport-only mouse checks.
+    // This verifies tap routing, not a physical phone or native Safari gestures.
+    const touchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+    const touchPage = await touchContext.newPage();
+    await touchPage.goto('http://127.0.0.1:4357/#projects');
+    assert(await touchPage.evaluate(() => navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches));
+    await touchPage.locator('[data-project-group="backend"]').tap();
+    assert.equal(new URL(touchPage.url()).hash, '#saas-core');
+    await touchPage.locator('[data-scene="5"]').tap();
+    await touchPage.locator('#scene-details').tap();
+    await touchPage.locator('[data-detail-step="build"]').tap();
+    await touchPage.locator('#scene-home').tap();
+    assert.equal(new URL(touchPage.url()).hash, '#feature-flags');
+    await touchPage.locator('#scene-details').tap();
+    assert.equal(await touchPage.locator('[data-detail-step="build"]').getAttribute('aria-pressed'), 'true');
+    await touchPage.locator('#scene-home').tap();
+    await touchPage.locator('#scene-home').tap();
+    assert.equal(new URL(touchPage.url()).hash, '#projects');
+    await touchPage.locator('[data-project-group="interactive"]').tap();
+    await touchPage.locator('[data-scene="1"]').tap();
+    assert.equal(new URL(touchPage.url()).hash, '#terra');
+    assert.equal(await touchPage.locator('#backend-capture').isVisible(), false);
+    const touchCapture = '390x844-touch-creative.png';
+    await touchPage.screenshot({ path: path.join(output, touchCapture) });
+    report.captures.push({ file: touchCapture, sha256: crypto.createHash('sha256').update(fs.readFileSync(path.join(output, touchCapture))).digest('hex') });
+    report.results.push({ touchEmulation: true, isMobile: true, hasTouch: true, backendNotesBackAndCreativeTaps: true, physicalDevice: false });
+    await touchContext.close();
+
     // Count actual GPU draw calls to establish pause/resume, rather than treating
     // a visible canvas or HTTP 200 as proof that the restored renderer runs.
     const motionContext = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' });

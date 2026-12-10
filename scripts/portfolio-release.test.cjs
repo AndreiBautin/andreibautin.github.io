@@ -11,6 +11,7 @@ test('retained local captures match their accepted source evidence byte for byte
   for (const [file, hash] of [
     ['feature-flags-local.png', '44406c51bf7bcfa2e681732fac2a0f651d276954c7688d484076825940503b5b'],
     ['saas-core-local.png', '313f3108fa1827975fd538c989ebe865f458b2077546b3253d2ec4e7d8897043'],
+    ['incident-intelligence-local.png', '1bbd78a51074b21ef057df51756e27efaf4d8472edc466c35bb4c57d3bafe1ad'],
   ]) {
     const bytes = fs.readFileSync(path.join(root, 'dist/images', file));
     assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), hash, 'reconcile new captures with actual acceptance provenance');
@@ -35,15 +36,43 @@ test('destination seam rejects previews, unverified links, credentials and priva
   assert.equal(destination({ url: 'https://github.com/Owner/Project' }, true), null);
 });
 
+test('Incident capture seam accepts only recorded clean local media', () => {
+  const { capture } = releaseState(root);
+  const media = { path: './images/incident-test.png', commit: 'a'.repeat(40), sha256: 'b'.repeat(64), evidence: 'synthetic test receipt', sourceClean: true };
+  assert.equal(capture(media), media);
+  for (const changes of [{ sourceClean: false }, { path: 'https://demo.hosting.dev/image.png' }, { path: './images/../../secret.png' }, { evidence: '' }, { commit: '' }, { sha256: '' }]) assert.equal(capture({ ...media, ...changes }), null);
+});
+
 test('publication requires all three receipts, not a single working destination', () => {
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-release-'));
   try {
     fs.mkdirSync(path.join(temporary, 'dist'));
     const original = fs.readFileSync(path.join(root, 'dist/backend-releases.js'), 'utf8');
-    const demo = JSON.stringify({ url: 'https://demo.hosting.dev/', verifiedAt: '2026-12-10T16:00:00Z', commit: 'a'.repeat(40), evidence: 'synthetic test fixture, not release proof' });
-    fs.writeFileSync(path.join(temporary, 'dist/backend-releases.js'), original.replace('demo: null', `demo: ${demo}`));
+    const demo = { url: 'https://demo.hosting.dev/', verifiedAt: '2026-12-10T16:00:00Z', commit: 'a'.repeat(40), evidence: 'synthetic test fixture, not release proof' };
+    const catalog = { 'saas-core': { demo, source: null }, 'feature-flags': { demo: null, source: null }, 'incident-intelligence': { demo: null, source: null, capture: null } };
+    const writeCatalog = () => fs.writeFileSync(path.join(temporary, 'dist/backend-releases.js'), original.replace('const backendReleases =', 'const stagedBackendReleases =') + '\nconst backendReleases = ' + JSON.stringify(catalog) + ';\n');
+    writeCatalog();
     assert.throws(() => checkRelease(temporary), /feature-flags.*incident-intelligence/);
-    fs.writeFileSync(path.join(temporary, 'dist/backend-releases.js'), original.replaceAll('demo: null', `demo: ${demo}`));
+    catalog['feature-flags'].demo = demo;
+    catalog['incident-intelligence'].demo = demo;
+    writeCatalog();
+    assert.throws(() => checkRelease(temporary), /Incident capture/);
+    const bytes = Buffer.from('synthetic capture fixture; not implementation evidence');
+    fs.mkdirSync(path.join(temporary, 'dist/images'));
+    fs.writeFileSync(path.join(temporary, 'dist/images/incident-test.png'), bytes);
+    const media = { path: './images/incident-test.png', commit: 'a'.repeat(40), sha256: crypto.createHash('sha256').update(bytes).digest('hex'), evidence: 'synthetic test receipt', sourceClean: true };
+    catalog['incident-intelligence'].capture = media;
+    writeCatalog();
     assert.doesNotThrow(() => checkRelease(temporary));
+    catalog['incident-intelligence'].capture = { ...media, commit: 'b'.repeat(40) };
+    writeCatalog();
+    assert.throws(() => checkRelease(temporary), /must match the live demo source commit/);
+    catalog['incident-intelligence'].capture = { ...media, finalRevisionPending: true };
+    writeCatalog();
+    assert.throws(() => checkRelease(temporary), /representative Incident capture requires/);
+    catalog['incident-intelligence'].capture = media;
+    writeCatalog();
+    fs.writeFileSync(path.join(temporary, 'dist/images/incident-test.png'), 'changed bytes');
+    assert.throws(() => checkRelease(temporary), /capture bytes differ/);
   } finally { fs.rmSync(temporary, { recursive: true, force: true }); }
 });

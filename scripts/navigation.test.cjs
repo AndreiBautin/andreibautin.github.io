@@ -52,6 +52,7 @@ function fixture(hash = '', phone = false, catalog = true) {
   projectInfo.prepend(projectNotes); projectInfo.prepend(detailChoices);
   const ids = new Map([['about', about], ['project-info', projectInfo], ['scene-details', details], ['welcome-experience', welcomeExperience], ['welcome-contact', welcomeContact]]);
   const notes = [1, 2, 3, 4, 5, 6].map(n => new Element({ projectNote: String(n) }));
+  const backendPreviews = [new Element({ backendPreview: 'incident-intelligence' })];
   const sceneCopy = new Element(), stage = new Element();
   const phoneViewport = new Target(); phoneViewport.matches = phone;
   const document = {
@@ -60,7 +61,7 @@ function fixture(hash = '', phone = false, catalog = true) {
     querySelector(selector) {
       return selector === '.detail-steps' ? detailChoices : selector === '.particle-stage' ? stage : selector === '.scene-copy' ? sceneCopy : selector === '.theme-toggle' ? theme : selector === 'link[rel="icon"]' ? icon : selector === '[data-home]' ? home : selector === '[data-resume]' ? resume : selector === '[data-projects]' ? projectsLink : selector === 'dialog[open]' ? [about, projectInfo].find(d => d.open) : null;
     },
-    querySelectorAll(selector) { return selector === '[data-project-group]' ? groupButtons : selector === '[data-detail-step]' ? detailSteps : selector === '[data-detail-content]' ? detailContents : selector === '[data-section-link]' ? sectionLinks : selector === '[data-scene]' ? buttons : selector === '[data-project-note]' ? notes : selector === '[data-open]' ? [experience, contact, details, welcomeExperience, welcomeContact] : selector === 'dialog' ? [about] : []; },
+    querySelectorAll(selector) { return selector === '[data-backend-preview]' ? backendPreviews : selector === '[data-project-group]' ? groupButtons : selector === '[data-detail-step]' ? detailSteps : selector === '[data-detail-content]' ? detailContents : selector === '[data-section-link]' ? sectionLinks : selector === '[data-scene]' ? buttons : selector === '[data-project-note]' ? notes : selector === '[data-open]' ? [experience, contact, details, welcomeExperience, welcomeContact] : selector === 'dialog' ? [about] : []; },
   };
   const location = { pathname: '/', hash };
   const scenes = [];
@@ -127,8 +128,14 @@ test('groups, project choices and notes replace each other rather than stacking 
 
 test('backend HTML stays useful without the renderer and uses only retained real captures', () => {
   const f = fixture('#incident-intelligence');
-  assert.equal(f.ids.get('backend-capture-image').hidden, true);
-  assert.match(f.ids.get('backend-capture-caption').textContent, /pending browser acceptance/);
+  assert.equal(f.ids.get('backend-capture-image').hidden, false);
+  assert.match(f.ids.get('backend-capture-image').src, /incident-intelligence-local\.png$/);
+  assert.match(f.ids.get('backend-capture-caption').textContent, /Local real-backend capture at 1eb537d/);
+  assert.doesNotMatch(f.ids.get('backend-capture-caption').textContent, /Final revision pending|Representative/);
+  assert.match(f.ids.get('backend-capture-caption').textContent, /Live deployment pending/);
+  const preview = f.document.querySelectorAll('[data-backend-preview]')[0];
+  assert.equal(preview.width, 1520); assert.equal(preview.height, 1000);
+  assert.match(preview.src, /incident-intelligence-local\.png$/);
   f.location.hash = '#saas-core'; f.win.emit('hashchange');
   assert.match(f.ids.get('backend-capture-image').src, /saas-core-local\.png$/);
   f.location.hash = '#contact'; f.win.emit('hashchange');
