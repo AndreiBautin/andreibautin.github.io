@@ -22,13 +22,25 @@ navigation. Contact retains the approved PDF download, email, copy and profile
 links, and Home's native Resume PDF fallback remains. Regression tests protect
 the uncluttered stage content and the dedicated Contact destination.
 
-## Current correction: one contextual row and parent-level Back
+## Latest correction: global top section rail (2026-12-11)
+
+The user reversed Home-only parent navigation. On phone interiors (project
+groups, projects, field notes, Resume, Experience, Contact) the existing
+`#section-navigation` shows its four links as a compact thin-rule rail beside
+the safe-area Back arrow: current section accented, siblings muted, 44px
+targets, 10px labels (9px under 360px width). Landscape confines the rail to
+the model column so the reading column keeps its top. Home keeps its four
+bottom tiles with no header. The bottom stays one contextual row and Back stays
+hierarchical (notes, project, groups, Home). Source and unit geometry only
+until the browser acceptance run records it.
+
+## Superseded: one contextual row and parent-level Back
 
 User feedback supersedes the stacked main/scene rows below. Phones now expose
 one bottom row at a time: Home sections; project choices; Experience cases;
 Resume milestones; or the existing Contact actions. Opening project notes
 replaces the project row with Overview / Under the hood / Preview. Parent
-section links are hidden on phone interiors rather than remaining a second row.
+section links no longer form a second bottom row (they moved to the top rail above).
 
 The top-left Back closes notes to the same selected project first, preserving
 reading step, scroll and model state; the next Back returns Home. Sibling tabs

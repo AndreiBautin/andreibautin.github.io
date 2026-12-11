@@ -110,16 +110,19 @@ body[data-section="home"] #scene-category{display:none}
 @media(max-width:600px),(max-width:1000px) and (max-height:500px){
   /* One contextual bottom row: Home sections, then choices for the current
      section, replaced by detail steps when reading a project's notes. */
-  body.mobile-stage{--phone-left:max(16px,env(safe-area-inset-left));--phone-right:max(16px,env(safe-area-inset-right));--phone-top:max(16px,env(safe-area-inset-top));--phone-bottom:max(16px,env(safe-area-inset-bottom));--section-row:48px;--scene-row-bottom:var(--phone-bottom);--copy-top:min(68dvh,calc(100dvh - 224px));--copy-bottom:calc(var(--phone-bottom) + 64px);--stage-top:var(--phone-top);--stage-bottom:calc(100dvh - var(--copy-top) + 16px)}
+  body.mobile-stage{--phone-left:max(16px,env(safe-area-inset-left));--phone-right:max(16px,env(safe-area-inset-right));--phone-top:max(16px,env(safe-area-inset-top));--phone-bottom:max(16px,env(safe-area-inset-bottom));--section-row:48px;--rail-row:44px;--scene-row-bottom:var(--phone-bottom);--copy-top:min(68dvh,calc(100dvh - 224px));--copy-bottom:calc(var(--phone-bottom) + 64px);--stage-top:var(--phone-top);--stage-bottom:calc(100dvh - var(--copy-top) + 16px)}
   body.mobile-stage:not([data-section="home"]){--copy-top:min(calc(68dvh - 48px),calc(100dvh - 272px));--copy-bottom:calc(var(--scene-row-bottom) + 56px)}
   .mobile-stage .particle-stage{height:100dvh}
   .mobile-stage .hero-tech{inset:var(--stage-top) 0 var(--stage-bottom);height:calc(100% - var(--stage-top) - var(--stage-bottom));width:100%;transition:opacity .48s ease,inset .28s ease,width .28s ease,height .28s ease}
   .mobile-stage .scene-copy,.mobile-stage .project-inspector{left:var(--phone-left);right:var(--phone-right);top:var(--copy-top);bottom:var(--copy-bottom);width:auto;max-height:none;max-width:none;overflow:auto;background:var(--bg);pointer-events:auto;padding:0;scroll-padding-block:8px}
   .mobile-stage[data-section="home"] .scene-copy{top:var(--copy-top);bottom:var(--copy-bottom);overflow:auto}
-  .mobile-stage .nav-shell{position:fixed;left:var(--phone-left);right:var(--phone-right);top:auto;bottom:var(--phone-bottom);margin:0;gap:0;background:transparent;height:var(--section-row);align-items:stretch;z-index:5;pointer-events:none}
-  .mobile-stage .nav-shell nav{display:none;grid-template-columns:repeat(4,minmax(0,1fr));flex:1;gap:8px}
-  .mobile-stage .nav-shell nav>a,.mobile-stage .nav-shell nav>button{font:500 10px var(--mono);text-transform:uppercase;letter-spacing:0;justify-content:flex-start;text-align:left;min-width:0;min-height:var(--section-row);padding:10px 0;border-top:1px solid var(--line);box-shadow:none}
-  .mobile-stage .nav-shell nav>[aria-current="location"]{color:var(--accent);border-top-color:var(--accent)}
+  /* Global section switching: a thin-rule rail beside the safe-area Back arrow.
+     It never takes the bottom row and only its four links catch pointers. */
+  .mobile-stage .nav-shell{position:fixed;left:var(--phone-left);right:var(--phone-right);top:var(--phone-top);bottom:auto;margin:0;padding:0 0 0 44px;gap:0;background:transparent;height:var(--rail-row);align-items:stretch;z-index:5;pointer-events:none}
+  .mobile-stage .nav-shell nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:1;gap:0 2px;pointer-events:none}
+  .mobile-stage .nav-shell nav>a,.mobile-stage .nav-shell nav>button{font:500 10px var(--mono);text-transform:uppercase;letter-spacing:0;justify-content:center;text-align:center;white-space:nowrap;min-width:0;min-height:var(--rail-row);padding:0;border:0;border-bottom:1px solid var(--line);box-shadow:none;color:var(--muted);background:transparent;pointer-events:auto}
+  .mobile-stage .nav-shell nav>[aria-current="location"]{color:var(--accent);border-bottom-color:var(--accent);box-shadow:none}
+  .mobile-stage .nav-shell nav>:focus-visible{outline:1px solid var(--accent);outline-offset:-3px}
   body.mobile-stage #scene-home{position:fixed;left:var(--phone-left);top:var(--phone-top);z-index:6;margin:0;background:transparent;pointer-events:auto}
   .mobile-stage .scene-copy{display:flex;flex-direction:column}
   .mobile-stage .scene-copy>*{flex-shrink:0}
@@ -170,6 +173,8 @@ body[data-section="home"] #scene-category{display:none}
   .mobile-stage .hero-tech{inset:var(--phone-top) auto var(--copy-bottom) 0;width:52%;height:calc(100% - var(--phone-top) - var(--copy-bottom))}
   .mobile-stage .scene-copy,.mobile-stage .project-inspector,.mobile-stage[data-section="home"] .scene-copy{left:54%;top:var(--phone-top);bottom:var(--copy-bottom)}
   .mobile-stage .work-hud{left:54%;top:var(--phone-top);bottom:var(--copy-bottom)}
+  /* The rail stays above the model column; the reading column keeps phone-top. */
+  .mobile-stage .nav-shell{right:calc(46% + 8px)}
 }
 
 .hero-tech:focus-visible{outline:1px solid var(--accent);outline-offset:-6px}.field-unavailable .hero-tech{display:none}
@@ -198,3 +203,5 @@ body.model-unavailable .field-footer{display:block}
 @media(max-width:1000px) and (max-height:500px){
   .mobile-stage .backend-capture{left:var(--phone-left);right:48%;top:calc(var(--phone-top) + 48px);bottom:var(--copy-bottom)}
 }
+/* Narrow phones: nine-pixel labels keep EXPERIENCE inside a quarter of the rail. */
+@media(max-width:359px),(max-width:640px) and (max-height:500px){.mobile-stage .nav-shell nav{gap:0}.mobile-stage .nav-shell nav>a,.mobile-stage .nav-shell nav>button{font-size:9px}}

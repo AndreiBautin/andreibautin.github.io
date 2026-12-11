@@ -101,7 +101,11 @@ unchanged; the scripts in `scripts/` generate parts of it ahead of time and
    and pointer bounds. Desktop camera scale, offsets and composition are unchanged.
    Enhanced phones use one contextual bottom row: Home's sections, then the
    current section's choices, replaced by note steps while project details are
-   open. The top-left Back closes notes before leaving a section for Home;
+   open. Every interior also shows the one shared `#section-navigation` as a
+   thin-rule top rail beside Back (user decision 2026-12-11, superseding
+   Home-only parent links), so Resume, Experience, Projects and Contact switch
+   directly; the rail takes no bottom row and only its links take pointers.
+   Landscape confines it to the model column. The top-left Back closes notes before leaving a section for Home;
    sibling tab changes are not a history stack. Existing note controls and
    Contact actions move outside scrolling panels on phones and return to their
    original desktop owners on breakpoint changes. Experience

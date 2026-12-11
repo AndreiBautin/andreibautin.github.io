@@ -263,6 +263,25 @@ test('one content navigation follows details and every professional section, wit
   assert.equal(f.contact.getAttribute('aria-current'), 'location');
 });
 
+test('phone section rail switches parents from every interior without a Home detour', () => {
+  const f = fixture('#feature-flags', true); f.ready();
+  const navigation = f.ids.get('section-navigation'), row = f.ids.get('welcome-sections');
+  f.ids.get('scene-details').emit('click');
+  const visit = (link, section) => {
+    link.emit('click');
+    assert.equal(f.document.body.getAttribute('data-section'), section);
+    assert.equal(link.getAttribute('aria-current'), 'location');
+    assert.equal(row.hidden, true, `${section} must not pass through Home`);
+    assert.equal(navigation.parentElement, f.stage, 'one shared rail node stays outside scrolling panels');
+  };
+  visit(f.experience, 'experience');
+  assert.equal(f.ids.get('project-info').hidden, true, 'notes close when another section opens');
+  visit(f.resume, 'resume'); visit(f.contact, 'contact'); visit(f.projectsLink, 'projects');
+  assert.equal(f.location.hash, '#projects');
+  f.home.emit('click');
+  assert.equal(f.location.hash, '', 'Back from the project groups is still Home, not rail history');
+});
+
 test('the Home selector row routes Resume and never remains behind another section', () => {
   const f = fixture(); const row = f.ids.get('welcome-sections');
   assert.equal(row.hidden, false);

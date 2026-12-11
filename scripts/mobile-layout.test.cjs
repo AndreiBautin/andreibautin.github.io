@@ -119,25 +119,33 @@ function geometry(section, view) {
   };
 }
 
-test('one contextual bottom row replaces parent sections with the current section choices', () => {
+test('global section rail sits at the top beside Back while one contextual row owns the bottom', () => {
   const nav = rule(mobile, '.mobile-stage .nav-shell');
   assert.match(nav, /position:fixed/);
-  assert.match(nav, /top:auto/);
-  assert.match(nav, /bottom:var\(--phone-bottom\)/);
-  assert.match(nav, /height:var\(--section-row\)/);
-  assert.doesNotMatch(nav, /top:var\(--phone-top\)/, 'interior navigation must not jump to the top of the phone');
+  assert.match(nav, /top:var\(--phone-top\)/, 'the section rail shares the Back arrow row');
+  assert.match(nav, /bottom:auto/, 'the rail never takes the bottom row');
+  assert.match(nav, /padding:0 0 0 44px/, 'the rail starts after the 44px Back target');
+  assert.match(nav, /height:var\(--rail-row\)/);
+  assert.match(nav, /pointer-events:none/, 'the rail box never blocks the model or copy');
+  assert.equal(value('--rail-row', 'projects', views[0]), 44);
   assert.match(rule(mobile, '.mobile-stage #welcome-sections'), /bottom:var\(--phone-bottom\)/);
   assert.match(rule(mobile, '.mobile-stage .scene-picker'), /bottom:var\(--scene-row-bottom\)/);
-  assert.match(rule(mobile, '.mobile-stage .nav-shell nav'), /display:none/, 'parent sections must not stack with the child choices');
+  const rail = rule(mobile, '.mobile-stage .nav-shell nav');
+  assert.match(rail, /display:grid/, 'all four sections stay reachable from every interior');
+  assert.doesNotMatch(rail, /display:none/);
+  assert.match(rail, /pointer-events:none/);
   assert.match(rule(mobile, '.mobile-stage.project-details-view #projects'), /display:none/, 'project choices give the row to the note steps');
   assert.match(rule(mobile, '.mobile-stage .detail-steps'), /bottom:var\(--phone-bottom\)/);
   assert.match(rule(mobile, '.mobile-stage .phone-contact-options'), /bottom:var\(--phone-bottom\)/);
   // One shared look: the same mono uppercase thin-rule items, with the current section marked.
   const item = rule(mobile, '.mobile-stage .nav-shell nav>a,.mobile-stage .nav-shell nav>button');
   assert.match(item, /text-transform:uppercase/);
-  assert.match(item, /border-top:1px solid var\(--line\)/);
-  assert.match(item, /min-height:var\(--section-row\)/);
-  assert.match(rule(mobile, '.mobile-stage .nav-shell nav>[aria-current="location"]'), /border-top-color:var\(--accent\)/);
+  assert.match(item, /border-bottom:1px solid var\(--line\)/);
+  assert.match(item, /min-height:var\(--rail-row\)/, 'touch targets are at least 44px');
+  assert.match(item, /pointer-events:auto/);
+  assert.match(item, /color:var\(--muted\)/, 'siblings are subdued');
+  assert.match(rule(mobile, '.mobile-stage .nav-shell nav>[aria-current="location"]'), /color:var\(--accent\);border-bottom-color:var\(--accent\)/);
+  assert.match(css, /@media\(max-width:359px\),\(max-width:640px\) and \(max-height:500px\)\{[^}]*\}[^}]*font-size:9px/, 'EXPERIENCE fits a quarter rail at 320px');
   for (const view of views) {
     const home = geometry('home', view);
     for (const section of SECTIONS.slice(1)) {
@@ -197,6 +205,11 @@ test('other sections keep their reading space and the model keeps the freed top 
       assert(now.model >= model - 0.5, `${section} model shrank at ${view.width}x${view.height}`);
     }
   }
+});
+
+test('landscape rail stays above the model column and clear of the reading column', () => {
+  assert.match(rule(landscape, '.mobile-stage .nav-shell'), /right:calc\(46% \+ 8px\)/, 'rail ends before copy at 54%');
+  assert.match(rule(landscape, '.mobile-stage .scene-copy,.mobile-stage .project-inspector,.mobile-stage[data-section="home"] .scene-copy'), /top:var\(--phone-top\)/, 'reading column keeps phone-top');
 });
 
 test('landscape phones keep the section row at the bottom beside the model', () => {

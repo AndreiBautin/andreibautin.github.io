@@ -19,11 +19,16 @@
   persistent PDF/Contact action rows. Download and contact actions belong to
   Contact; preserve the approved PDF and Home's native Resume-link fallback.
 
-- Phone navigation is a hierarchy with one bottom row, never stacked rows.
-  Home shows main sections; interiors show only their scene/milestone choices;
-  project notes replace the project choices with their three reading steps.
-  Back closes project notes first, then returns the section to Home. Sibling
-  selections are not Back history. The arrow stays at the top-left safe inset.
+- Phone navigation has one contextual bottom row, never stacked rows, plus a
+  global top rail (2026-12-11 user decision; it replaces the earlier rule that
+  main sections appear only on Home). Home shows its four tiles at the bottom.
+  Every interior (project groups, projects, notes, Resume, Experience, Contact)
+  shows Resume/Experience/Projects/Contact in a thin-rule rail beside the Back
+  arrow, current section accented, so no Home detour. The rail is the one
+  existing #section-navigation node; the bottom row holds only the scene/
+  milestone choices, note steps or Contact actions. Back is hierarchical:
+  notes, then project, then groups, then Home. Rail and sibling selections are
+  not Back history. The arrow stays at the top-left safe inset.
   Shared navigation, note steps and Contact actions mount outside scrolling
   panels on phones. Restore their existing nodes on desktop, never duplicate
   links or reset the model. work-ui.js owns detached Contact-action disposal.
@@ -60,7 +65,8 @@
   subheader with a back arrow and Resume/Experience/Projects/Contact navigation;
   keep it above the copy on desktop, never fixed in the screen corners.
   On enhanced phones the current level's choices replace the previous options
-  in one bottom safe-area row; the main section links are only shown on Home.
+  in one bottom safe-area row; interior main-section links remain available in
+  the compact top rail beside Back, without duplicating the Home tiles.
 - Avoid persistent interaction instructions and footer contact shortcuts. The
   focusable canvas has screen-reader instructions and arrow/zoom/reset keys;
   do not restore visible directional turn buttons.

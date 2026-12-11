@@ -14,6 +14,57 @@ const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const isPhone = ({ width, height }) => width <= 600 || width <= 1000 && height <= 500;
 const bodyHas = (page, name) => page.evaluate(className => document.body.classList.contains(className), name);
 
+const SECTIONS = ['resume', 'experience', 'projects', 'contact'];
+const overlaps = (a, b) => a.x < b.x + b.width - .5 && b.x < a.x + a.width - .5 && a.y < b.y + b.height - .5 && b.y < a.y + a.height - .5;
+// Global section switching: exactly one #section-navigation, four visible
+// links, 44px targets, no overlap with Back/copy/bottom rows, and every link
+// wins its own hit test. Returns the link rectangles for the caller.
+async function assertRail(page, phone, label) {
+  const state = await page.evaluate(() => {
+    const box = element => { const r = element.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; };
+    const visible = element => { const r = element.getBoundingClientRect(), style = getComputedStyle(element); return r.width > 0 && r.height > 0 && style.visibility !== 'hidden' && style.display !== 'none'; };
+    const links = [...document.querySelectorAll('#section-navigation [data-section-link]')];
+    const others = [...document.querySelectorAll('.scene-copy,.project-inspector,.work-hud,.scene-picker,.detail-steps,.phone-contact-options,#welcome-sections')].filter(visible).map(element => ({ name: element.id || element.className, ...box(element) }));
+    const back = document.getElementById('scene-home');
+    return {
+      navCount: document.querySelectorAll('#section-navigation').length,
+      linkCount: document.querySelectorAll('[data-section-link]').length,
+      links: links.map(link => ({ section: link.dataset.sectionLink, visible: visible(link), current: link.getAttribute('aria-current'), clipped: link.scrollWidth > link.clientWidth + 1, hit: (() => { const r = link.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('[data-section-link]') === link; })(), ...box(link) })),
+      back: { visible: visible(back), ...box(back) },
+      others, width: innerWidth, height: innerHeight, section: document.body.dataset.section,
+    };
+  });
+  assert.equal(state.navCount, 1, `${label}: one navigation node`);
+  assert.equal(state.linkCount, 4, `${label}: no duplicated section links`);
+  assert.deepEqual(state.links.map(link => link.section), SECTIONS);
+  for (const link of state.links) {
+    assert(link.visible, `${label}: ${link.section} visible`);
+    assert(link.height >= 43.5 && (!phone || link.width >= 43.5), `${label}: ${link.section} target ${link.width}x${link.height}`);
+    assert(link.x >= 0 && link.x + link.width <= state.width + .5 && link.y >= 0 && link.y + link.height <= state.height + .5, `${label}: ${link.section} inside viewport`);
+    assert(!link.clipped, `${label}: ${link.section} label fits`);
+    assert(link.hit, `${label}: ${link.section} receives its own pointer`);
+    assert(!overlaps(link, state.back), `${label}: ${link.section} clear of Back`);
+    if (phone) for (const other of state.others) assert(!overlaps(link, other), `${label}: ${link.section} overlaps ${other.name}`);
+  }
+  state.links.forEach((link, i) => state.links.slice(i + 1).forEach(next => assert(!overlaps(link, next), `${label}: links overlap`)));
+  assert.equal(state.links.filter(link => link.current === 'location').length, 1, `${label}: one active parent`);
+  return state;
+}
+const activeParent = page => page.evaluate(() => document.querySelector('[data-section-link][aria-current="location"]')?.dataset.sectionLink);
+const ready = page => page.waitForFunction(() => document.body.classList.contains('field-ready'));
+// Switch parents directly. activate(page, name) performs the real click or tap.
+async function switchSections(page, phone, size, activate) {
+  await page.waitForFunction(() => document.body.classList.contains('field-ready'));
+  for (const [name, hash] of [['experience', '#work-knowledge'], ['resume', '#work-career'], ['contact', null], ['projects', '#projects']]) {
+    await activate(page.locator(`#section-navigation [data-section-link="${name}"]`));
+    await page.waitForFunction(section => document.body.dataset.section === section, name);
+    if (hash) assert.equal(new URL(page.url()).hash, hash, `${size}: ${name} route`);
+    assert.equal(await page.locator('#welcome-sections').isVisible(), false, `${size}: ${name} reached without a Home detour`);
+    assert.equal(await activeParent(page), name, `${size}: ${name} is marked active`);
+    await assertRail(page, phone, `${size} ${name}`);
+  }
+}
+
 async function main() {
   const sdk = process.argv[2], output = process.argv[3];
   if (!sdk || !path.isAbsolute(sdk) || !output || !path.isAbsolute(output)) throw new Error('Supply absolute installed Playwright SDK and external evidence directory paths.');
@@ -122,8 +173,42 @@ async function main() {
       await page.goto(`${ORIGIN}/#construct`);
       await page.waitForFunction(() => document.getElementById('scene-title').textContent === 'NACRE');
       assert.equal(await page.locator('[data-scene="2"]').getAttribute('aria-pressed'), 'true');
+      // Parent navigation from every interior level, without a Home detour.
+      await page.goto(`${ORIGIN}/#projects`);
+      await ready(page);
+      await page.mouse.move(0, 0);
+      assert.equal(await activeParent(page), 'projects');
+      await assertRail(page, phone, `${size} groups`);
+      await capture(page, `${size}-parent-rail.png`);
+      await switchSections(page, phone, size, link => link.click());
+      for (const hash of ['#terra', '#saas-core']) {
+        await page.goto(`${ORIGIN}/${hash}`); await ready(page);
+        assert.equal(await activeParent(page), 'projects');
+        await assertRail(page, phone, `${size} ${hash}`);
+        await page.locator('#scene-details').click();
+        assert.equal(await page.locator('#project-info').isVisible(), true);
+        await assertRail(page, phone, `${size} ${hash} notes`);
+        await page.locator('#section-navigation [data-section-link="experience"]').click();
+        await page.waitForFunction(() => document.body.dataset.section === 'experience');
+        assert.equal(await page.locator('#project-info').isVisible(), false, 'notes close when another section opens');
+        assert.equal(await activeParent(page), 'experience');
+        assert.equal(await page.locator('#welcome-sections').isVisible(), false, 'notes -> Experience skips Home');
+      }
+      // Back stays hierarchical after rail switching: Projects is a parent, so Back goes Home.
+      await page.locator('#section-navigation [data-section-link="projects"]').click();
+      assert.equal(new URL(page.url()).hash, '#projects');
+      await page.locator('#scene-home').click();
+      assert.equal(await page.locator('#welcome-sections').isVisible(), true, 'Back from Projects groups returns Home');
+      for (const hash of ['#work-career', '#work-knowledge']) {
+        await page.goto(`${ORIGIN}/${hash}`); await ready(page);
+        await assertRail(page, phone, `${size} ${hash}`);
+      }
+      // Home keeps its four calm tiles and no header rail.
+      await page.goto(`${ORIGIN}/`); await ready(page);
+      assert.equal(await page.locator('#welcome-sections').isVisible(), true);
+      assert.equal(await page.locator('#section-navigation').isVisible(), false, 'Home has no extra header');
       assert.deepEqual(errors, [], 'no uncaught runtime errors');
-      report.results.push({ viewport, groupHierarchy: true, backendDirectRoutes: true, backendModelStage: true, dragAndWheelChangeModel: true, notesRestoreWithOrientation: true, backHitClear: true, noPageOverflow: true, creativeReturn: true, runtimeErrors: errors });
+      report.results.push({ parentRail: true, viewport, groupHierarchy: true, backendDirectRoutes: true, backendModelStage: true, dragAndWheelChangeModel: true, notesRestoreWithOrientation: true, backHitClear: true, noPageOverflow: true, creativeReturn: true, runtimeErrors: errors });
       await context.close();
     }
     // Real browser touch emulation, separate from viewport-only mouse checks.
@@ -165,6 +250,12 @@ async function main() {
     assert.equal(await touchPage.locator('#backend-capture').isVisible(), false);
     await capture(touchPage, '390x844-touch-creative.png');
     report.results.push({ touchEmulation: true, isMobile: true, hasTouch: true, backendTouchDragAndPinch: true, backendNotesBackAndCreativeTaps: true, physicalDevice: false });
+    // Parent rail by real touch: direct section taps, no Home detour.
+    await touchPage.goto(`${ORIGIN}/#projects`);
+    await switchSections(touchPage, true, '390x844-touch', link => link.tap());
+    await touchPage.mouse.move(0, 0);
+    await capture(touchPage, '390x844-touch-parent-rail.png');
+    report.results.push({ touchParentRail: true });
     await touchContext.close();
 
     // Count actual GPU draw calls: backend scenes now animate (user change,
