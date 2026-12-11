@@ -9,8 +9,9 @@ const root = path.resolve(__dirname, '..');
 
 test('retained real-backend captures match their accepted source evidence byte for byte', () => {
   for (const [file, hash] of [
-    ['feature-flags-local.png', '44406c51bf7bcfa2e681732fac2a0f651d276954c7688d484076825940503b5b'],
-    ['saas-core-local.png', '4d73ad7fb200745e224c9adfde0db64c15fc7b7866fb01e938c97b912de2abd1'],
+    // Accepted hosted 552c84c preview and 131e7c1 control-plane captures.
+    ['feature-flags-local.png', '3329344bdc846a509292ea0015a33c19449f75f8d4ed58d91b9831069caeddfc'],
+    ['saas-core-local.png', '158b2f89d39f48d4b3f8c7b18047540c566d8ffcf909929986b8252d3cb974b2'],
     ['incident-intelligence-local.png', '174be35b9eb2f0b635f729cf76027cda41b82e40e8eed2349a8b3e0c188d06fa'],
   ]) {
     const bytes = fs.readFileSync(path.join(root, 'dist/images', file));

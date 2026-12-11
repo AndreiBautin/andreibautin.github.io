@@ -174,12 +174,16 @@ body[data-section="home"] #scene-category{display:none}
 
 .hero-tech:focus-visible{outline:1px solid var(--accent);outline-offset:-6px}.field-unavailable .hero-tech{display:none}
 
-/* Projects adds one parent level, never another dock row. Backend stages use
-   real captures, with the creative renderer hidden and paused by hero.js. */
+/* Projects adds one parent level, never another dock row. Backend stages draw
+   their own particle models; the real capture appears only when graphics or
+   the backend model are unavailable, and hero.js then pauses drawing. */
 .project-group-picker{grid-template-columns:repeat(2,minmax(0,1fr))}
 .backend-view{--accent:#88e7ac}
-.backend-view .hero-tech,.backend-view .fallback-name{display:none}
-.backend-capture{position:absolute;left:40%;right:5vw;top:15%;bottom:185px;margin:0;display:flex;flex-direction:column;justify-content:center;gap:12px;pointer-events:none}
+.backend-view .fallback-name{display:none}
+.model-unavailable .hero-tech{visibility:hidden}
+body.model-unavailable .field-footer{display:block}
+.backend-capture{position:absolute;left:40%;right:5vw;top:15%;bottom:185px;margin:0;display:none;flex-direction:column;justify-content:center;gap:12px;pointer-events:none}
+.backend-view.field-unavailable .backend-capture:not([hidden]),.backend-view.model-unavailable .backend-capture:not([hidden]){display:flex}
 .backend-capture img{width:100%;height:auto;max-height:100%;min-height:0;object-fit:contain;object-position:center;border:1px solid var(--line)}
 .backend-capture figcaption,.backend-availability{font:11px/1.65 var(--mono);color:var(--muted)}
 .backend-availability{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}

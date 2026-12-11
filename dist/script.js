@@ -6,16 +6,17 @@ const projects = [
   ['nacre', 'Liquid sculpture studio', 'NACRE', 'Shape slime, clay, or ice. Move, sculpt, slice, and smooth directly.', 'https://liquid-sculpture-studio.andreibautin94.chatgpt.site/', 'Open NACRE'],
   ['pelagic', 'Interactive ocean life', 'PELAGIC', 'Explore a luminous jellyfish, manta, and hammerhead, and shape each animal\'s appearance.', 'https://pelagic.andreibautin94.chatgpt.site/', 'Open PELAGIC'],
 ];
-// Project identity is independent from renderer targets 0-8. Backend projects
-// deliberately have no particle target; their real retained capture is the stage.
+// Project identity (buttons 0-6) is independent from renderer targets: creative
+// 1-3, professional 4-8 and backend 9-11. Backend models are presentation
+// sculptures; their accepted capture is only the graphics-unavailable fallback.
 const projectPresentation = [
   { group: null, scene: 0 },
   { group: 'interactive', scene: 1 },
   { group: 'interactive', scene: 2 },
   { group: 'interactive', scene: 3 },
-  { group: 'backend', scene: null, capture: './images/saas-core-local.png', kind: 'hosted-https', caption: 'Live demo capture.' },
-  { group: 'backend', scene: null, capture: './images/feature-flags-local.png', kind: 'hosted-https', caption: 'Live demo capture.' },
-  { group: 'backend', scene: null, capture: './images/incident-intelligence-local.png', kind: 'hosted-https', caption: 'Live demo capture.' },
+  { group: 'backend', scene: 9, capture: './images/saas-core-local.png', kind: 'hosted-https', caption: 'Live demo capture.' },
+  { group: 'backend', scene: 10, capture: './images/feature-flags-local.png', kind: 'hosted-https', caption: 'Live demo capture.' },
+  { group: 'backend', scene: 11, capture: './images/incident-intelligence-local.png', kind: 'hosted-https', caption: 'Live demo capture.' },
 ];
 projects.push(
   ['saas-core', 'Interactive tenant control plane', 'SaaS Core', 'Select a tenant in an interactive 3D control plane, run a real demo request, and trace its permission, quota and saved receipt.', null, 'Live demo pending'],
@@ -147,7 +148,8 @@ function select(index, updateUrl = true) {
   const suppliedCapture = presentation.group === 'backend' ? acceptedCapture(releaseCatalog[key]?.capture) : null;
   const capturePath = suppliedCapture?.path ?? presentation.capture;
   const hostedCapture = (suppliedCapture?.kind ?? presentation.kind) === 'hosted-https';
-  const captureCaption = hostedCapture ? 'Live demo capture.' : suppliedCapture ? `${suppliedCapture.finalRevisionPending ? 'Representative local capture' : 'Local real-backend capture'} at ${suppliedCapture.commit.slice(0, 7)}.${suppliedCapture.finalRevisionPending ? ' Final revision pending.' : ''}` : presentation.caption;
+  // Shown only when the model cannot draw (styles.css), so it says so first.
+  const captureCaption = 'Model unavailable. ' + (hostedCapture ? 'Live demo capture.' : suppliedCapture ? `${suppliedCapture.finalRevisionPending ? 'Representative local capture' : 'Local real-backend capture'} at ${suppliedCapture.commit.slice(0, 7)}.${suppliedCapture.finalRevisionPending ? ' Final revision pending.' : ''}` : presentation.caption);
   document.body.classList.toggle('backend-view', presentation.group === 'backend');
   const capture = document.getElementById('backend-capture');
   capture.hidden = presentation.group !== 'backend';

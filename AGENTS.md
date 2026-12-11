@@ -1,9 +1,15 @@
 # Portfolio decisions
 
 - Projects has a group parent level and three choices per group. Keep semantic
-  project identity separate from particle targets: backend entries have no
-  model, creative targets stay 1-3, professional targets stay 4-8. Phone Back
-  closes notes, then returns to groups, then Home. Only one bottom row appears.
+  project identity separate from particle targets: creative targets stay 1-3,
+  professional 4-8, and backend models are explicit renderer targets 9-11
+  (SaaS Core, Feature Flags, Incident Intelligence) from dist/backend-shapes.js.
+  The user superseded the earlier no-backend-model decision on 2026-12-11:
+  screenshots leave the main stage and remain only in Preview notes and the
+  graphics/model-unavailable fallback. Never append optional shape lists; each
+  module fills only its own fixed slots, so a failure cannot renumber or lend a
+  model. Backend models are architecture illustrations, never live data. Phone
+  Back closes notes, then returns to groups, then Home. Only one bottom row appears.
 - Backend destination release data lives in dist/backend-releases.js. Never
   replace null with guessed/local URLs or advertise private source as public.
   The Pages release check intentionally blocks this unpublished draft until

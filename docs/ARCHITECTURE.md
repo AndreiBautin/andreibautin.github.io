@@ -3,10 +3,12 @@
 Project grouping now has an explicit parent stage. A Projects click enters
 `dist/script.js` showProjectGroups, a group choice selects semantic project
 metadata, and select updates its caption, field notes and optional verified
-destination from `dist/backend-releases.js`. Creative projects dispatch their
-explicit particle target to `dist/hero.js`; backend entries show retained real
-captures and pause the hidden renderer. No backend entry is interpreted as a
-professional target. See `docs/PROJECT-GROUPS.md` for routes and release limits.
+destination from `dist/backend-releases.js`. Every project dispatches its
+explicit particle target to `dist/hero.js`: creative 1-3, backend 9-11 from
+`dist/backend-shapes.js` (shader flow identities 6-8). No backend entry is
+interpreted as a professional target. A retained real capture appears on the
+stage only when graphics or the backend model are unavailable. See
+`docs/PROJECT-GROUPS.md` for routes and release limits.
 
 A static site with no domain layer: nothing here has rules beyond showing
 the resume, so there are no layers. `dist/` is published to GitHub Pages
@@ -153,5 +155,6 @@ half-twist ribbon, and a bell with filament chains and radial internals.
 Professional page faces share a tilted frame; milestone trails are tilted and
 animated by the renderer. Interleaved bands keep adaptive prefixes representative.
 These descriptive comments live here rather than in the transferred target
-modules so direct manipulation fits the unchanged 150 KB compressed hero budget.
+modules. The compressed hero budget rose deliberately from 150 KB to 158 KB on
+2026-12-11 for the three backend models (about 6 KB with their shader flow).
 No geometry algorithm or rendering target changed in the gesture correction.

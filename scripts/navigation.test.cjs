@@ -80,13 +80,13 @@ function fixture(hash = '', phone = false, catalog = true) {
   return { groupButtons, notes, detailChoices, projectNotes, detailSteps, detailContents, document, win, body, buttons, experience, contact, resume, about, location, scenes, mode, ready, projectsLink, sectionLinks, home, ids, timers, stage, phoneViewport };
 }
 
-test('backend semantic routes never select professional models, even after late module readiness', () => {
+test('backend semantic routes select only explicit backend models, even after late module readiness', () => {
   for (const [key, index] of [['saas-core', 4], ['feature-flags', 5], ['incident-intelligence', 6]]) {
     const f = fixture(`#${key}`, true);
     const { releases, destination } = releaseState(path.resolve(__dirname, '..'));
     const demo = destination(releases[key]?.demo);
     assert.equal(f.body.classList.contains('backend-view'), true);
-    assert.equal(f.scenes.at(-1), 0, 'backend presentation has no particle model');
+    assert.equal(f.scenes.at(-1), index + 5, 'backend presentation dispatches its explicit backend model');
     assert.equal(f.ids.get('scene-launch').hidden, !demo, 'only an accepted live destination can launch');
     assert.equal(f.ids.get('scene-launch').href, demo ?? undefined);
     assert.equal(f.ids.get('backend-availability').hidden, !!demo);
@@ -94,7 +94,8 @@ test('backend semantic routes never select professional models, even after late 
     assert.deepEqual(f.buttons.slice(1).map(b => b.hidden), [true, true, true, false, false, false]);
     f.ready(); f.win.emit('portfolio:graphics-ready');
     assert.equal(f.location.hash, `#${key}`);
-    assert.equal(f.scenes.at(-1), 0);
+    assert.equal(f.scenes.at(-1), index + 5);
+    assert(f.scenes.every(scene => scene < 4 || scene > 8), 'never a professional model');
     f.ids.get('scene-details').emit('click');
     assert.equal(f.notes[index - 1].hidden, false);
     const before = f.scenes.length;
@@ -129,11 +130,11 @@ test('groups, project choices and notes replace each other rather than stacking 
   assert.equal(f.scenes.at(-1), 2);
 });
 
-test('backend HTML stays useful without the renderer and uses only retained real captures', () => {
+test('backend HTML stays useful without the renderer and keeps real captures as the honest fallback', () => {
   const f = fixture('#incident-intelligence');
   assert.equal(f.ids.get('backend-capture-image').hidden, false);
   assert.match(f.ids.get('backend-capture-image').src, /incident-intelligence-local\.png$/);
-  assert.match(f.ids.get('backend-capture-caption').textContent, /Live demo capture/);
+  assert.match(f.ids.get('backend-capture-caption').textContent, /^Model unavailable\. Live demo capture/);
   assert.doesNotMatch(f.ids.get('backend-capture-caption').textContent, /Final revision pending|Representative/);
   assert.match(f.ids.get('backend-capture-caption').textContent, /Read-only synthetic stream/);
   assert.doesNotMatch(f.ids.get('backend-capture-caption').textContent, /1eb537d|[a-f0-9]{40}/);
@@ -156,7 +157,23 @@ test('accepted hosted Feature Flags keeps a real link and plain operational copy
   assert.match(f.ids.get('backend-capture-caption').textContent, /about a minute/);
   assert.doesNotMatch(f.ids.get('backend-capture-caption').textContent, /311cadc|ad1376b|[a-f0-9]{40}/);
   assert.match(f.ids.get('backend-capture-image').alt, /verified live HTTPS demo/);
-  assert.equal(f.scenes.at(-1), 0);
+  assert.equal(f.scenes.at(-1), 10);
+});
+
+test('backend, creative, professional and backend selections each dispatch their own renderer identity', () => {
+  const f = fixture('#saas-core', true); f.ready();
+  assert.equal(f.scenes.at(-1), 9);
+  f.ids.get('scene-details').emit('click'); f.detailSteps[2].emit('click');
+  f.win.emit('portfolio:graphics-ready');
+  assert.equal(f.scenes.at(-1), 9, 'late graphics readiness keeps the backend selection');
+  assert.equal(f.ids.get('project-info').hidden, false, 'notes stay open across renderer readiness');
+  f.buttons[6].emit('click');
+  assert.equal(f.scenes.at(-1), 11); assert.equal(f.ids.get('project-info').hidden, false, 'notes stay open across project changes');
+  f.location.hash = '#nacre'; f.win.emit('hashchange'); assert.equal(f.scenes.at(-1), 2);
+  f.mode('replication'); assert.equal(f.scenes.at(-1), 5);
+  f.location.hash = '#feature-flags'; f.win.emit('hashchange'); assert.equal(f.scenes.at(-1), 10);
+  assert.equal(f.body.classList.contains('backend-view'), true);
+  assert.equal(f.body.classList.contains('work-view'), false);
 });
 
 test('a missing release catalog hides links while direct navigation still works', () => {

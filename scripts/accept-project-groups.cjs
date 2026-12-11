@@ -9,6 +9,11 @@ const { execFileSync } = require('node:child_process');
 const { createServer } = require('../serve.cjs');
 const { releaseState } = require('./check-portfolio-release.cjs');
 
+const ORIGIN = 'http://127.0.0.1:4357';
+const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+const isPhone = ({ width, height }) => width <= 600 || width <= 1000 && height <= 500;
+const bodyHas = (page, name) => page.evaluate(className => document.body.classList.contains(className), name);
+
 async function main() {
   const sdk = process.argv[2], output = process.argv[3];
   if (!sdk || !path.isAbsolute(sdk) || !output || !path.isAbsolute(output)) throw new Error('Supply absolute installed Playwright SDK and external evidence directory paths.');
@@ -17,8 +22,12 @@ async function main() {
   const root = path.resolve(__dirname, '..');
   const { releases, destination } = releaseState(root);
   const expectedDemo = key => destination(releases[key]?.demo);
-  const sourceHash = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, 'dist/script.js'))).digest('hex');
-  const report = { kind: 'local-headless-Chrome-acceptance', liveAcceptance: false, sourceCommit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), sourceDirty: !!execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }).trim(), scriptSha256: sourceHash, captures: [], results: [] };
+  const sources = Object.fromEntries(['script.js', 'hero.js', 'backend-shapes.js', 'styles.css'].map(file => [file, sha256(fs.readFileSync(path.join(root, 'dist', file)))]));
+  const report = { kind: 'local-headless-Chrome-acceptance', liveAcceptance: false, sourceCommit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), sourceDirty: !!execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }).trim(), scriptSha256: sources['script.js'], sourceSha256: sources, captures: [], results: [] };
+  const capture = async (page, file) => {
+    await page.screenshot({ path: path.join(output, file) });
+    report.captures.push({ file, sha256: sha256(fs.readFileSync(path.join(output, file))) });
+  };
   const server = createServer();
   let browser;
   try {
@@ -29,21 +38,23 @@ async function main() {
       const page = await context.newPage();
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
-      await page.goto('http://127.0.0.1:4357/#projects');
+      const phone = isPhone(viewport), size = `${viewport.width}x${viewport.height}`;
+      await page.goto(`${ORIGIN}/#projects`);
       await page.locator('#project-groups').waitFor({ state: 'visible' });
-      const groupRows = await page.locator('.scene-picker:visible').count();
-      assert.equal(groupRows, 1);
-      const groupCapture = `${viewport.width}x${viewport.height}-groups.png`;
+      assert.equal(await page.locator('.scene-picker:visible').count(), 1);
       await page.mouse.move(0, 0);
-      await page.screenshot({ path: path.join(output, groupCapture) });
-      report.captures.push({ file: groupCapture, sha256: crypto.createHash('sha256').update(fs.readFileSync(path.join(output, groupCapture))).digest('hex') });
+      await capture(page, `${size}-groups.png`);
       await page.locator('[data-project-group="backend"]').click();
       assert.equal(new URL(page.url()).hash, '#saas-core');
       assert.equal(await page.locator('#scene-launch').isVisible(), !!expectedDemo('saas-core'));
-      await page.waitForFunction(() => document.getElementById('backend-capture-image').naturalWidth > 0);
+      const models = {};
       for (const key of ['saas-core', 'feature-flags', 'incident-intelligence']) {
-        await page.goto(`http://127.0.0.1:4357/#${key}`);
-        await page.waitForFunction(() => document.body.classList.contains('backend-view'));
+        await page.goto(`${ORIGIN}/#${key}`);
+        await page.waitForFunction(() => document.body.classList.contains('backend-view') && document.body.classList.contains('field-ready'));
+        // The user's 2026-12-11 change: a particle model, not a screenshot, is the main stage.
+        assert.equal(await bodyHas(page, 'model-unavailable'), false, `${key} has its own backend model`);
+        assert.equal(await page.locator('#backend-capture').isVisible(), false, 'the screenshot left the main stage');
+        assert.equal(await page.locator('.hero-tech').isVisible(), true);
         assert.equal(await page.locator('#scene-launch').isVisible(), !!expectedDemo(key));
         if (expectedDemo(key)) assert.equal(await page.locator('#scene-launch').getAttribute('href'), expectedDemo(key));
         assert.equal(await page.locator('[data-backend-demo]:visible').count(), 0);
@@ -54,14 +65,32 @@ async function main() {
         });
         assert(geometry.x >= 0 && geometry.right <= geometry.width + 1 && geometry.bottom <= geometry.height + 1, JSON.stringify(geometry));
         assert(geometry.pageWidth <= geometry.width + 1 && geometry.pageHeight <= geometry.height + 1, 'single stage must not overflow the page');
-        if (viewport.width <= 600 || viewport.width <= 1000 && viewport.height <= 500) {
-          const clearance = await page.evaluate(() => ({ captureTop: document.getElementById('backend-capture').getBoundingClientRect().top, backBottom: document.getElementById('scene-home').getBoundingClientRect().bottom }));
-          assert(clearance.captureTop >= clearance.backBottom + 3, 'the Back hit area must not overlay the real backend capture');
-        }
+        // Hit testing, not box arithmetic: Back must win its own point, and the
+        // model's center must reach the canvas rather than the copy or Back.
+        // Phones center the model in the canvas; desktop draws it right of center.
+        const canvas = page.locator('.hero-tech'), box = await canvas.boundingBox();
+        const cx = box.x + box.width * (phone ? .5 : .62), cy = box.y + box.height / 2;
+        const hits = await page.evaluate(([x, y]) => {
+          const back = document.getElementById('scene-home').getBoundingClientRect();
+          return { back: !!document.elementFromPoint(back.x + back.width / 2, back.y + back.height / 2)?.closest('#scene-home'), model: document.elementFromPoint(x, y) === document.querySelector('.hero-tech') };
+        }, [cx, cy]);
+        assert(hits.back, 'Back stays outside the model and copy hit regions');
+        assert(hits.model, 'the model stays directly draggable above or beside the copy');
+        // Natural inspection changes the actual drawn model without navigating.
+        await page.mouse.move(0, 0);
+        const still = await canvas.screenshot();
+        await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + 90, cy + 24, { steps: 8 }); await page.mouse.up();
+        await page.mouse.move(0, 0);
+        const turned = await canvas.screenshot();
+        assert(!still.equals(turned), `dragging turns the actual ${key} model`);
+        await page.mouse.move(cx, cy); await page.mouse.wheel(0, -240); await page.mouse.move(0, 0);
+        const zoomed = await canvas.screenshot();
+        assert(!turned.equals(zoomed), `wheel zoom scales the actual ${key} model`);
+        assert.equal(new URL(page.url()).hash, `#${key}`, 'inspection never navigates');
+        models[key] = sha256(zoomed);
         await page.locator('#scene-details').click();
         await page.locator('[data-detail-step="build"]').click();
         assert.equal(await page.locator('#project-info').isVisible(), true);
-        const phone = viewport.width <= 600 || viewport.width <= 1000 && viewport.height <= 500;
         if (phone) {
           assert.equal(await page.locator('.scene-picker:visible').count(), 0, 'notes replace the picker row');
           assert.equal(await page.locator('.detail-steps:visible').count(), 1);
@@ -70,48 +99,57 @@ async function main() {
         assert.equal(new URL(page.url()).hash, `#${key}`);
         await page.locator('#scene-details').click();
         assert.equal(await page.locator('[data-detail-step="build"]').getAttribute('aria-pressed'), 'true');
-        if (key === 'feature-flags') {
-          const notesCapture = `${viewport.width}x${viewport.height}-notes.png`;
-          await page.mouse.move(0, 0);
-          await page.screenshot({ path: path.join(output, notesCapture) });
-          report.captures.push({ file: notesCapture, sha256: crypto.createHash('sha256').update(fs.readFileSync(path.join(output, notesCapture))).digest('hex') });
-        }
+        if (key === 'feature-flags') { await page.mouse.move(0, 0); await capture(page, `${size}-notes.png`); }
         await page.locator('#close-project-details').click();
-        const capture = `${viewport.width}x${viewport.height}-${key}.png`;
         await page.mouse.move(0, 0);
-        await page.screenshot({ path: path.join(output, capture) });
-        report.captures.push({ file: capture, sha256: crypto.createHash('sha256').update(fs.readFileSync(path.join(output, capture))).digest('hex') });
+        await page.waitForTimeout(400); // the phone stage's inset transition
+        assert(zoomed.equals(await canvas.screenshot()), 'a notes round trip keeps the inspected model orientation');
+        await capture(page, `${size}-${key}.png`);
         await page.locator('#scene-home').click();
         assert.equal(new URL(page.url()).hash, '#projects');
         await page.locator('#scene-home').click();
         assert.equal(new URL(page.url()).hash, '');
       }
-      await page.goto('http://127.0.0.1:4357/#feature-flags');
+      assert.equal(new Set(Object.values(models)).size, 3, 'three distinct backend models were drawn');
+      await page.goto(`${ORIGIN}/#feature-flags`);
       await page.locator('#scene-home').click();
       await page.locator('[data-project-group="interactive"]').click();
       assert.equal(new URL(page.url()).hash, '#terra');
       assert.equal(await page.locator('#backend-capture').isVisible(), false);
       assert.equal(await page.locator('#scene-launch').isVisible(), true);
-      const creativeCapture = `${viewport.width}x${viewport.height}-creative.png`;
       await page.mouse.move(0, 0);
-      await page.screenshot({ path: path.join(output, creativeCapture) });
-      report.captures.push({ file: creativeCapture, sha256: crypto.createHash('sha256').update(fs.readFileSync(path.join(output, creativeCapture))).digest('hex') });
-      await page.goto('http://127.0.0.1:4357/#construct');
+      await capture(page, `${size}-creative.png`);
+      await page.goto(`${ORIGIN}/#construct`);
       await page.waitForFunction(() => document.getElementById('scene-title').textContent === 'NACRE');
       assert.equal(await page.locator('[data-scene="2"]').getAttribute('aria-pressed'), 'true');
       assert.deepEqual(errors, [], 'no uncaught runtime errors');
-      report.results.push({ viewport, groupHierarchy: true, backendDirectRoutes: true, notesRestore: true, noPageOverflow: true, creativeReturn: true, runtimeErrors: errors });
+      report.results.push({ viewport, groupHierarchy: true, backendDirectRoutes: true, backendModelStage: true, dragAndWheelChangeModel: true, notesRestoreWithOrientation: true, backHitClear: true, noPageOverflow: true, creativeReturn: true, runtimeErrors: errors });
       await context.close();
     }
     // Real browser touch emulation, separate from viewport-only mouse checks.
-    // This verifies tap routing, not a physical phone or native Safari gestures.
+    // This verifies tap routing and CDP touch gestures, not a physical phone or native Safari.
     const touchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
     const touchPage = await touchContext.newPage();
-    await touchPage.goto('http://127.0.0.1:4357/#projects');
+    await touchPage.goto(`${ORIGIN}/#projects`);
     assert(await touchPage.evaluate(() => navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches));
     await touchPage.locator('[data-project-group="backend"]').tap();
     assert.equal(new URL(touchPage.url()).hash, '#saas-core');
     await touchPage.locator('[data-scene="5"]').tap();
+    await touchPage.waitForFunction(() => document.body.classList.contains('field-ready'));
+    const touchCanvas = touchPage.locator('.hero-tech'), touchBox = await touchCanvas.boundingBox();
+    const tx = touchBox.x + touchBox.width / 2, ty = touchBox.y + touchBox.height / 2, cdp = await touchContext.newCDPSession(touchPage);
+    const touch = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+    const touchStill = await touchCanvas.screenshot();
+    await touch('touchStart', [[tx, ty]]);
+    for (let step = 1; step <= 8; step++) await touch('touchMove', [[tx + step * 10, ty + step * 3]]);
+    await touch('touchEnd', []);
+    const touchTurned = await touchCanvas.screenshot();
+    assert(!touchStill.equals(touchTurned), 'one-finger drag turns the Feature Flags model');
+    await touch('touchStart', [[tx - 30, ty], [tx + 30, ty]]);
+    for (let step = 1; step <= 8; step++) await touch('touchMove', [[tx - 30 - step * 8, ty], [tx + 30 + step * 8, ty]]);
+    await touch('touchEnd', []);
+    assert(!touchTurned.equals(await touchCanvas.screenshot()), 'two-finger pinch zooms the Feature Flags model');
+    assert.equal(new URL(touchPage.url()).hash, '#feature-flags', 'touch inspection never navigates');
     await touchPage.locator('#scene-details').tap();
     await touchPage.locator('[data-detail-step="build"]').tap();
     await touchPage.locator('#scene-home').tap();
@@ -125,14 +163,12 @@ async function main() {
     await touchPage.locator('[data-scene="1"]').tap();
     assert.equal(new URL(touchPage.url()).hash, '#terra');
     assert.equal(await touchPage.locator('#backend-capture').isVisible(), false);
-    const touchCapture = '390x844-touch-creative.png';
-    await touchPage.screenshot({ path: path.join(output, touchCapture) });
-    report.captures.push({ file: touchCapture, sha256: crypto.createHash('sha256').update(fs.readFileSync(path.join(output, touchCapture))).digest('hex') });
-    report.results.push({ touchEmulation: true, isMobile: true, hasTouch: true, backendNotesBackAndCreativeTaps: true, physicalDevice: false });
+    await capture(touchPage, '390x844-touch-creative.png');
+    report.results.push({ touchEmulation: true, isMobile: true, hasTouch: true, backendTouchDragAndPinch: true, backendNotesBackAndCreativeTaps: true, physicalDevice: false });
     await touchContext.close();
 
-    // Count actual GPU draw calls to establish pause/resume, rather than treating
-    // a visible canvas or HTTP 200 as proof that the restored renderer runs.
+    // Count actual GPU draw calls: backend scenes now animate (user change,
+    // 2026-12-11), a hidden document stops drawing, and returning resumes it.
     const motionContext = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' });
     await motionContext.addInitScript(() => {
       window.portfolioDrawCalls = 0;
@@ -145,26 +181,67 @@ async function main() {
       }
     });
     const motionPage = await motionContext.newPage();
-    await motionPage.goto('http://127.0.0.1:4357/#feature-flags');
+    const draws = () => motionPage.evaluate(() => window.portfolioDrawCalls);
+    const keepsDrawing = async () => motionPage.waitForFunction(before => window.portfolioDrawCalls > before + 5, await draws());
+    await motionPage.goto(`${ORIGIN}/#feature-flags`);
     await motionPage.waitForFunction(() => document.body.classList.contains('field-ready'));
-    await motionPage.waitForTimeout(150);
-    const paused = await motionPage.evaluate(() => window.portfolioDrawCalls);
-    await motionPage.waitForTimeout(200);
-    assert.equal(await motionPage.evaluate(() => window.portfolioDrawCalls), paused, 'backend capture pauses real WebGL drawing');
-    await motionPage.locator('#scene-home').click();
-    await motionPage.locator('[data-project-group="interactive"]').click();
-    const resumed = await motionPage.evaluate(() => window.portfolioDrawCalls);
-    await motionPage.waitForFunction(before => window.portfolioDrawCalls > before + 2, resumed);
-    assert.equal(new URL(motionPage.url()).hash, '#terra');
-    report.results.push({ actualWebGLPauseAndCreativeResume: true, pausedDrawCalls: paused });
+    await keepsDrawing();
+    await motionPage.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+    await motionPage.waitForTimeout(100);
+    const hiddenAt = await draws();
+    await motionPage.waitForTimeout(300);
+    assert.equal(await draws(), hiddenAt, 'a hidden document stops real WebGL drawing');
+    await motionPage.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); });
+    await keepsDrawing();
+    // backend -> creative -> professional -> backend, each a drawn model.
+    const route = [['#terra', 'terra'], ['#work-replication', 'replication'], ['#incident-intelligence', 'incident']];
+    for (const [hash] of route) {
+      await motionPage.evaluate(value => { location.hash = value; }, hash);
+      await motionPage.waitForTimeout(1700);
+      assert.equal(await bodyHas(motionPage, 'model-unavailable'), false, `${hash} drew its own model`);
+      await keepsDrawing();
+    }
+    assert.equal(await bodyHas(motionPage, 'backend-view'), true);
+    report.results.push({ actualWebGLBackendDrawing: true, hiddenDocumentPause: true, resume: true, backendCreativeProfessionalBackend: true, pausedDrawCalls: hiddenAt });
     await motionContext.close();
+
+    // Optional module and graphics failures: a missing backend module or no
+    // graphics shows the honest capture fallback; a missing professional module
+    // must not shift backend identities; links and notes stay usable throughout.
+    for (const [blocked, key, fallback, flag] of [['backend-shapes.js', 'saas-core', true, 'model-unavailable'], ['work-shapes.js', 'incident-intelligence', false, 'model-unavailable'], ['vendor/three.hero.min.js', 'feature-flags', true, 'field-unavailable']]) {
+      const failing = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+      await failing.route(`**/${blocked}*`, request => request.abort());
+      const page = await failing.newPage();
+      await page.goto(`${ORIGIN}/#${key}`);
+      await page.waitForFunction(() => document.body.classList.contains('field-ready') || document.body.classList.contains('field-unavailable'));
+      await page.waitForTimeout(150);
+      assert.equal(await bodyHas(page, flag), fallback, `${blocked}: ${flag}`);
+      assert.equal(await page.locator('#backend-capture').isVisible(), fallback, `${blocked}: capture fallback only when the model cannot draw`);
+      if (fallback) {
+        assert.equal(await page.locator('.hero-tech').isVisible(), false);
+        assert.equal(await page.locator('#field-status').isVisible(), true);
+        assert.match(await page.locator('#backend-capture-caption').textContent(), /^Model unavailable\./);
+        await page.waitForFunction(() => document.getElementById('backend-capture-image').naturalWidth > 0);
+      }
+      assert.equal(await page.locator('#scene-launch').isVisible(), !!expectedDemo(key));
+      await page.locator('#scene-details').click();
+      assert.equal(await page.locator('#project-info').isVisible(), true);
+      await page.locator('#scene-home').click();
+      await page.locator('#scene-home').click();
+      await page.locator('[data-project-group="interactive"]').click();
+      assert.equal(new URL(page.url()).hash, '#terra');
+      assert.equal(await page.locator('#scene-launch').isVisible(), true);
+      if (flag === 'model-unavailable') assert.equal(await bodyHas(page, 'model-unavailable'), false, `${blocked}: creative models still draw`);
+      report.results.push({ blocked, key, honestFallback: fallback, identityPreserved: true, linksAndNotes: true });
+      await failing.close();
+    }
 
     // Actual network failure for both optional graphics modules and the release
     // catalog. The classic HTML navigation must still work with no fake links.
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    await context.route(/\/(?:hero|story|backend-releases)\.js/, route => route.abort());
+    await context.route(/\/(?:hero|story|backend-releases)\.js/, request => request.abort());
     const page = await context.newPage();
-    await page.goto('http://127.0.0.1:4357/#feature-flags');
+    await page.goto(`${ORIGIN}/#feature-flags`);
     await page.locator('#scene-details').click();
     assert.equal(await page.locator('#project-info').isVisible(), true);
     assert.equal(await page.locator('#scene-launch').isVisible(), false);

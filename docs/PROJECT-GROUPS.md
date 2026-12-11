@@ -11,11 +11,16 @@ and #interactive-experiences. No renderer or professional module is needed to
 read a project or use an accepted destination.
 
 `dist/script.js` maps project identities to explicit presentation metadata.
-Creative targets remain 1-3 and professional targets 4-8. Backend entries have
-no particle target: the hidden renderer settles on target 0 and pauses its
-animation loop. A retained real application capture occupies the existing stage;
-All three backends use accepted hosted desktop viewport captures with explicit
-revision provenance in the release catalog.
+Creative targets remain 1-3 and professional targets 4-8. Backend entries use
+explicit renderer targets 9-11 (`data-renderer-scene` on their buttons) built
+by `dist/backend-shapes.js`: SaaS Core's two tenant islands, policy boundary,
+permission gate and receipt ledger; Feature Flags' 48-beacon rollout field with
+published and draft layers and a release gate; Incident Intelligence's layered
+timeline trails converging into a faceted incident crystal that branches to six
+evidence records. These are architecture illustrations, not live usage data.
+Their idle motion is shader flow 6-8, still under reduced motion and paused with
+hidden documents. The accepted hosted captures stay in Preview notes and appear
+on the stage only as the graphics/model-unavailable fallback (styles.css).
 Reading notes never emits a scene change or resets manual creative orientation.
 This remains static DOM orchestration, with no domain layer or dependencies.
 
@@ -73,7 +78,7 @@ SHA-256, named evidence receipt, original dimensions and sourceClean true. The
 current hosted Incident record carries finalRevisionPending false after source/media
 reconciliation. Future representative media must keep that flag true until its
 source is reconciled. No layout redesign is required when accepted media changes.
-The renderer needs no new model or redesign. Each demo
+Changing accepted media does not change the backend models. Each demo
 stays null until real secure hosting and live browser acceptance establish its
 HTTPS URL, exact 40-character source commit, verifiedAt UTC timestamp and named
 evidence receipt. Source stays null until its GitHub repository is verified

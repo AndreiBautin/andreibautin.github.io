@@ -2,7 +2,16 @@
 
 Project grouping adds shipped-script regressions for the two group levels,
 all three backend routes, Back/Escape, notes/focus retention, explicit renderer
-mapping, late module readiness and unavailable destinations. Release tests prove
+mapping, late module readiness and unavailable destinations.
+`scripts/backend-shapes.test.cjs` checks the three backend models at phone,
+desktop and maximum counts: bounds, determinism, representative draw-range
+prefixes, each concept's actual structure (islands and gate, 48 beacons and two
+layers, elongated crystal and six records), real resize framing, and that the
+shader inverts the same pose. `scripts/renderer-routing.test.cjs` runs the
+real slot registry with failed and malformed optional modules and rejects the
+append mutation that would put a backend model in a professional slot. What
+these deliberately do not test is how the models look: appearance, legibility
+and motion quality need a human looking at the real browser capture. Release tests prove
 partial acceptance data cannot reach Pages artifact upload. See
 `docs/PROJECT-GROUPS.md` for actual capture provenance and deployment limits.
 These tests deliberately do not certify hosting, source visibility, physical

@@ -1,20 +1,20 @@
-// LOCAL UNPUBLISHED staging. Destinations require final live acceptance receipts;
+// Verified destinations retain their actual live acceptance receipts;
 // captures require actual clean-source real-backend browser acceptance evidence.
 // demo: { url, commit, verifiedAt, evidence }; source: { url, verifiedAt }.
 // null is intentional: local browser acceptance is not a live deployment.
 const backendReleases = Object.freeze({
   'saas-core': Object.freeze({ demo: Object.freeze({
     url: 'https://saas-core-showcase.onrender.com/',
-    commit: 'dc4475a22792776aa344d7c37233f1d1740c826d',
-    verifiedAt: '2026-12-11T00:26:54.301Z',
-    evidence: 'saas-control-plane-release/acceptance-receipt.json',
+    commit: '131e7c1fd372ba7a40d87d6f4a61e66422e938bd',
+    verifiedAt: '2026-12-11T15:22:27.551Z',
+    evidence: 'saas-ui-polish-release/completion.json',
     notice: 'Private, temporary sandbox. A sleeping demo may take about a minute to start.',
   }), source: null, capture: Object.freeze({
     path: './images/saas-core-local.png',
     kind: 'hosted-https',
-    commit: 'dc4475a22792776aa344d7c37233f1d1740c826d',
-    sha256: '4d73ad7fb200745e224c9adfde0db64c15fc7b7866fb01e938c97b912de2abd1',
-    evidence: 'saas-control-plane-release/evidence/saas-hosted-1796948707008/manifest.json',
+    commit: '131e7c1fd372ba7a40d87d6f4a61e66422e938bd',
+    sha256: '158b2f89d39f48d4b3f8c7b18047540c566d8ffcf909929986b8252d3cb974b2',
+    evidence: 'saas-ui-polish-release/evidence/saas-hosted-1797002463242/manifest.json',
     sourceClean: true,
     width: 1280,
     height: 800,
@@ -22,16 +22,16 @@ const backendReleases = Object.freeze({
   }) }),
   'feature-flags': Object.freeze({ demo: Object.freeze({
     url: 'https://feature-flags-showcase.onrender.com/',
-    commit: 'ad1376bf2ef0ad37ae4a07bd8dd6366c5adb592f',
-    verifiedAt: '2026-12-10T19:34:49.021Z',
-    evidence: 'feature-flags-hosted-acceptance-receipt.json',
+    commit: '552c84c4a37e4b0119bfde53b357f2bd0f34da41',
+    verifiedAt: '2026-12-11T16:43:41.865Z',
+    evidence: 'feature-flags-rollout-field-release/completion.json',
     notice: 'Private, temporary sandbox. A sleeping demo may take about a minute to start.',
   }), source: null, capture: Object.freeze({
     path: './images/feature-flags-local.png',
     kind: 'hosted-https',
-    commit: 'ad1376bf2ef0ad37ae4a07bd8dd6366c5adb592f',
-    sha256: '44406c51bf7bcfa2e681732fac2a0f651d276954c7688d484076825940503b5b',
-    evidence: 'feature-flags-hosted-ad1376b/manifest.json',
+    commit: '552c84c4a37e4b0119bfde53b357f2bd0f34da41',
+    sha256: '3329344bdc846a509292ea0015a33c19449f75f8d4ed58d91b9831069caeddfc',
+    evidence: 'feature-flags-rollout-field-release/evidence/hosted-1797007368188/manifest.json',
     sourceClean: true,
     width: 1280,
     height: 800,
