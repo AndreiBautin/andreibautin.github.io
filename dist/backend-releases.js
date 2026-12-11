@@ -5,16 +5,16 @@
 const backendReleases = Object.freeze({
   'saas-core': Object.freeze({ demo: Object.freeze({
     url: 'https://saas-core-showcase.onrender.com/',
-    commit: 'ec532be05e4c3b12d46f3762887ff2ecba2dda14',
-    verifiedAt: '2026-12-10T19:55:38.913Z',
-    evidence: 'saas-live-security-acceptance.json',
+    commit: 'dc4475a22792776aa344d7c37233f1d1740c826d',
+    verifiedAt: '2026-12-11T00:26:54.301Z',
+    evidence: 'saas-control-plane-release/acceptance-receipt.json',
     notice: 'Private, temporary sandbox. A sleeping demo may take about a minute to start.',
   }), source: null, capture: Object.freeze({
     path: './images/saas-core-local.png',
     kind: 'hosted-https',
-    commit: 'ec532be05e4c3b12d46f3762887ff2ecba2dda14',
-    sha256: '62e9cbc47a847e18e38f8134168284a7c738c3390bf99e6b7756776d798eaf27',
-    evidence: 'saas-hosted-1796932327358/manifest.json',
+    commit: 'dc4475a22792776aa344d7c37233f1d1740c826d',
+    sha256: '4d73ad7fb200745e224c9adfde0db64c15fc7b7866fb01e938c97b912de2abd1',
+    evidence: 'saas-control-plane-release/evidence/saas-hosted-1796948707008/manifest.json',
     sourceClean: true,
     width: 1280,
     height: 800,

@@ -26,7 +26,7 @@ These PNG files are exact accepted hosted real-backend captures, not mockups:
 | File | Actual backend capture source | SHA-256 |
 | --- | --- | --- |
 | dist/images/feature-flags-local.png | actual hosted HTTPS ad1376bf2ef0ad37ae4a07bd8dd6366c5adb592f, desktop-seed-viewport.png | 44406c51bf7bcfa2e681732fac2a0f651d276954c7688d484076825940503b5b |
-| dist/images/saas-core-local.png | actual hosted HTTPS ec532be05e4c3b12d46f3762887ff2ecba2dda14, desktop-after-workflow-viewport.png | 62e9cbc47a847e18e38f8134168284a7c738c3390bf99e6b7756776d798eaf27 |
+| dist/images/saas-core-local.png | actual hosted HTTPS dc4475a22792776aa344d7c37233f1d1740c826d, control-plane-desktop-viewport.png | 4d73ad7fb200745e224c9adfde0db64c15fc7b7866fb01e938c97b912de2abd1 |
 | dist/images/incident-intelligence-local.png | actual hosted HTTPS 1eb537d7141a6f66d58182aff69af76694a192ea, semantic-ready desktop viewport | 174be35b9eb2f0b635f729cf76027cda41b82e40e8eed2349a8b3e0c188d06fa |
 
 Their original manifests are retained in the external showcase handoff evidence.

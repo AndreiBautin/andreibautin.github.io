@@ -18,7 +18,7 @@ const projectPresentation = [
   { group: 'backend', scene: null, capture: './images/incident-intelligence-local.png', kind: 'hosted-https', caption: 'Live demo capture.' },
 ];
 projects.push(
-  ['saas-core', 'Tenant operations console', 'SaaS Core', 'Switch fictional tenants and roles, run a bounded demo API request, and inspect quota, permissions and the audit trail.', null, 'Live demo pending'],
+  ['saas-core', 'Interactive tenant control plane', 'SaaS Core', 'Select a tenant in an interactive 3D control plane, run a real demo request, and trace its permission, quota and saved receipt.', null, 'Live demo pending'],
   ['feature-flags', 'Release decision console', 'Feature Flags', 'Preview an audience, inspect the backend decision trace, publish a release, and roll back as a new version.', null, 'Live demo pending'],
   ['incident-intelligence', 'Diagnostic console', 'Incident Intelligence', 'Follow synthetic source records into a persisted incident, selected timeline and evidence, then inspect a labeled deterministic summary and suggested checks.', null, 'Live demo pending'],
 );
