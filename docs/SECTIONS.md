@@ -4,11 +4,7 @@ The page is one fullscreen particle stage. A clean URL holds the welcome name
 and its four choices; no section is selected automatically. The section order is
 Resume, Experience, Projects and Contact, with number keys 1-4 in the same order.
 Interior sections show a compact subheader directly above their content. Its
-back arrow returns to the parent; four links switch sections without that detour.
-Projects first offers Backend systems and Interactive experiences, each with
-three choices. Its Back path is project to groups to Home; phone notes first
-return to their selected project. See [project groups](PROJECT-GROUPS.md) for
-semantic routes, capture provenance and the unpublished release boundary.
+back arrow returns to the name; four links switch sections without that detour.
 
 | Section | Enhanced view | Fallback |
 | --- | --- | --- |

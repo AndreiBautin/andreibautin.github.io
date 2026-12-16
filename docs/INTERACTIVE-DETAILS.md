@@ -1,13 +1,5 @@
 # Interactive details
 
-The current Projects parent offers Backend systems or Interactive experiences.
-Group selection replaces its row with three project choices. Project Back now
-returns to that group chooser before Home; phone notes still close to the same
-selected project first. Creative model routes and reading state remain intact.
-Backend presentation uses real retained captures with explicit unavailable
-release links; see [project groups](PROJECT-GROUPS.md). Earlier descriptions of
-Projects opening the first creative demo refer to the prior composition.
-
 The fullscreen particle stage remains the application. Information changes in
 response to a visitor's choice, with no timed tour or scrolling homepage.
 This integrates Claude's task 06 flow review, revised against the final source.

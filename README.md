@@ -1,16 +1,9 @@
 # Andrei Bautin portfolio
 
-This branch contains **local unpublished project grouping**: Backend systems
-(SaaS Core, Feature Flags, Incident Intelligence) and Interactive experiences
-(TERRA, NACRE, PELAGIC). Backend links remain unavailable until actual secure
-live acceptance supplies the release catalog; Pages publication is gated.
-See [project groups and release evidence](docs/PROJECT-GROUPS.md).
-
 Public portfolio: https://andreibautin.github.io/ — no login required.
 
 An extruded particle name shares a scene with a planet, folded ribbon, and
-jellyfish, and with architecture models for the three backend projects. The
-same dots transform between every form. Pointer movement
+jellyfish. The same dots transform between all four forms. Pointer movement
 disturbs the field; clicking sends an expanding wave. Live demos, resume,
 experience and contact remain direct controls. No account or backend.
 

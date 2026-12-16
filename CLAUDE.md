@@ -39,12 +39,8 @@ Static portfolio; `dist/` is the published source. See docs/ARCHITECTURE.md.
 - Keep the portfolio on port 4357. Port 4317 is Guide's local origin; its cached
   app can redirect the browser to guide.html even when the server has changed.
 
-- Particle targets belong in dist/particle-shapes.js (name/creative 0-3),
-  dist/work-shapes.js (professional 4-8) or dist/backend-shapes.js (backend
-  9-11). Keep them browser-free and deterministic: the particle-boundary gate
-  enforces that rule. Backend scenes bake a pose that hero.js inverts in
-  backendFlow; change BACKEND_POSES and the GLSL pose() calls together
-  (scripts/backend-shapes.test.cjs pins them). The renderer
+- Particle targets belong in dist/particle-shapes.js. Keep it browser-free and
+  deterministic: the particle-boundary gate enforces that rule. The renderer
   owns shader motion; script.js owns UI and direct links. Never require the
   scene to load before a visitor can open a project, resume or contact link.
 

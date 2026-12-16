@@ -179,29 +179,6 @@ body[data-section="home"] #scene-category{display:none}
 
 .hero-tech:focus-visible{outline:1px solid var(--accent);outline-offset:-6px}.field-unavailable .hero-tech{display:none}
 
-/* Projects adds one parent level, never another dock row. Backend stages draw
-   their own particle models; the real capture appears only when graphics or
-   the backend model are unavailable, and hero.js then pauses drawing. */
-.project-group-picker{grid-template-columns:repeat(2,minmax(0,1fr))}
-.backend-view{--accent:#88e7ac}
-.backend-view .fallback-name{display:none}
-.model-unavailable .hero-tech{visibility:hidden}
-body.model-unavailable .field-footer{display:block}
-.backend-capture{position:absolute;left:40%;right:5vw;top:15%;bottom:185px;margin:0;display:none;flex-direction:column;justify-content:center;gap:12px;pointer-events:none}
-.backend-view.field-unavailable .backend-capture:not([hidden]),.backend-view.model-unavailable .backend-capture:not([hidden]){display:flex}
-.backend-capture img{width:100%;height:auto;max-height:100%;min-height:0;object-fit:contain;object-position:center;border:1px solid var(--line)}
-.backend-capture figcaption,.backend-availability{font:11px/1.65 var(--mono);color:var(--muted)}
-.backend-availability{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
 .project-notes [data-detail-content] img{width:100%;height:auto;object-fit:contain}
-@media(max-width:600px),(max-width:1000px) and (max-height:500px){
-  .mobile-stage .project-group-picker{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .mobile-stage .project-group-picker span{white-space:normal;line-height:1.5}
-  .mobile-stage .backend-capture{left:var(--phone-left);right:var(--phone-right);top:calc(var(--phone-top) + 48px);bottom:calc(100dvh - var(--copy-top) + 16px);gap:8px}
-  .mobile-stage .backend-capture figcaption{font-size:10px}
-  .mobile-stage .backend-availability{font-size:10px;margin-top:10px;padding-top:8px}
-}
-@media(max-width:1000px) and (max-height:500px){
-  .mobile-stage .backend-capture{left:var(--phone-left);right:48%;top:calc(var(--phone-top) + 48px);bottom:var(--copy-bottom)}
-}
 /* Narrow phones: nine-pixel labels keep EXPERIENCE inside a quarter of the rail. */
 @media(max-width:359px),(max-width:640px) and (max-height:500px){.mobile-stage .nav-shell nav{gap:0}.mobile-stage .nav-shell nav>a,.mobile-stage .nav-shell nav>button{font-size:9px}}

@@ -1,19 +1,5 @@
 # Mobile portfolio review
 
-## Local unpublished project grouping
-
-Projects adds Backend systems / Interactive experiences at the parent level.
-Each group, its three project choices, and note steps replace the same bottom
-row. Back closes notes to the selected project, then returns to groups, then
-Home. Backend captures occupy the model band, while creative models remain
-draggable. Local headless Chrome acceptance covers 1280 x 800, 390 x 844,
-320 x 568 and 844 x 390: group/project routes, notes return, one visible picker,
-no page overflow, real capture loading, fallback and actual WebGL pause/resume.
-Retained screenshots and exact source state live in the external showcase
-evidence manifest. This does not establish physical phone/Safari or deployed
-acceptance; the historical checks below do not certify the new grouping. See
-[project groups](PROJECT-GROUPS.md) for release and evidence boundaries.
-
 ## Current refinement: focused career and case-study stages
 
 The repeated PDF/Contact action rows are removed from Career milestones and
@@ -22,25 +8,13 @@ navigation. Contact retains the approved PDF download, email, copy and profile
 links, and Home's native Resume PDF fallback remains. Regression tests protect
 the uncluttered stage content and the dedicated Contact destination.
 
-## Latest correction: global top section rail (2026-12-11)
-
-The user reversed Home-only parent navigation. On phone interiors (project
-groups, projects, field notes, Resume, Experience, Contact) the existing
-`#section-navigation` shows its four links as a compact thin-rule rail beside
-the safe-area Back arrow: current section accented, siblings muted, 44px
-targets, 10px labels (9px under 360px width). Landscape confines the rail to
-the model column so the reading column keeps its top. Home keeps its four
-bottom tiles with no header. The bottom stays one contextual row and Back stays
-hierarchical (notes, project, groups, Home). Source and unit geometry only
-until the browser acceptance run records it.
-
-## Superseded: one contextual row and parent-level Back
+## Current correction: one contextual row and parent-level Back
 
 User feedback supersedes the stacked main/scene rows below. Phones now expose
 one bottom row at a time: Home sections; project choices; Experience cases;
 Resume milestones; or the existing Contact actions. Opening project notes
 replaces the project row with Overview / Under the hood / Preview. Parent
-section links no longer form a second bottom row (they moved to the top rail above).
+section links are hidden on phone interiors rather than remaining a second row.
 
 The top-left Back closes notes to the same selected project first, preserving
 reading step, scroll and model state; the next Back returns Home. Sibling tabs
@@ -390,3 +364,5 @@ The back arrow's horizontal offset relative to Home's labels has also not been
 viewed. Physical Safari, real insets, multitouch, screen-reader order (the
 section navigation stays first in the DOM, before the copy) and frame rate
 remain unchecked.
+
+The phone interiors keep the existing shared top rail beside Back; the three independent creative projects use the contextual bottom row. The top rail remains keyboard accessible and takes no bottom row.

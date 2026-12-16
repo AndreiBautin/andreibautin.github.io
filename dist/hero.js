@@ -17,16 +17,10 @@ try {
   const pixels = ink.getImageData(0, 0, 1536, 768).data, mask = new Uint8Array(1536 * 768);
   for (let i = 0; i < mask.length; i++) mask[i] = pixels[i * 4 + 3];
   shapes[0] = createNameShape(mask, 1536, 768, count);
-  // Renderer identities are fixed slots: name and creative 0-3, professional
-  // 4-8, backend 9-11. Each optional module fills only its own complete slots,
-  // so one failing never renumbers another or lends it a different model.
-  const place = (base, list, size) => {
-    if (!Array.isArray(list) || list.length !== size || !list.every(shape => shape?.positions?.length === count * 4 && shape.colors?.length === count * 3)) return;
-    list.forEach((shape, i) => { shapes[base + i] = shape; });
-  };
-  const [work, backend] = await Promise.allSettled([import('./work-shapes.js?v=ddab16c567'), import('./backend-shapes.js?v=dd879fb748')]);
-  try { if (work.status === 'fulfilled') place(4, work.value.createWorkShapes(count), 5); } catch {}
-  try { if (backend.status === 'fulfilled') place(9, backend.value.createBackendShapes(count), 3); } catch {}
+  try {
+    const { createWorkShapes } = await import('./work-shapes.js?v=ddab16c567');
+    shapes.push(...createWorkShapes(count));
+  } catch {}
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' }); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.debug.onShaderError = () => { throw new Error('Particle shader unavailable'); };
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, .1, 100), geometry = new THREE.BufferGeometry();
@@ -129,40 +123,6 @@ try {
         }
         return vec4(d,energy);
       }
-      mat3 pose(float yaw,float pitch){float cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch);return mat3(cy,sy*sp,-sy*cp,0.,cp,sp,sy,-cy*sp,cy*cp);}
-      vec4 backendFlow(float work,vec3 p,float part,float seed,float jt){
-        mat3 m=work<6.5?pose(-.3,.28):(work<7.5?pose(-.42,.42):pose(-.26,.16));
-        vec3 l=p*m,d=vec3(0.);float energy=0.;
-        float travel=fract(jt*.16+seed*2.7);
-        float gate=smoothstep(0.,.1,travel)*(1.-smoothstep(.82,1.,travel));
-        if(work<6.5){
-          vec3 g=vec3(0.,.3,0.);
-          if(part<.5){
-            if(abs(l.x)>1.55){float s=sign(l.x);vec2 rel=vec2(l.x-s*2.75,l.z);d.xz=turn(sin(jt*.3+s)*.08)*rel-rel;d.y=sin(jt*.55+s*1.6)*.09;energy=.18*pow(max(0.,sin(l.y*3.-jt*1.2+l.x)),4.);}
-            else if(l.y>-1.5){vec2 rel=l.yz-g.yz;float r=length(rel);d.yz=turn(jt*(r>.8?.22:-.4))*rel-rel;energy=.25+.5*pow(max(0.,sin(atan(rel.y,rel.x)*2.-jt*1.3)),2.);}
-            else{d.y=(l.y+2.45)*sin(jt*.8)*.06;energy=.15+.25*smoothstep(.6,1.,sin(jt*.9-l.y*6.));}
-          }else if(part<1.5){d=((l.y<.22?vec3(0.,-1.78,.55):g)-l)*travel;energy=gate;}
-          else{float scan=mix(-1.7,2.3,fract(jt*.12));energy=.5*exp(-pow((l.y-scan)*3.,2.));d.x=sin(jt*.9+l.y*2.+l.z*1.5)*.03;}
-        }else if(work<7.5){
-          float wave=fract((l.x+l.z*.6)*.12-jt*.14);
-          float front=smoothstep(0.,.03,wave)*(1.-smoothstep(.05,.22,wave));
-          if(part<.5){
-            if(l.x<-2.95)energy=.3+.6*pow(max(0.,sin(l.y*2.5-jt*1.6)),3.);
-            else if(l.y>.9){d.y=sin(jt*.9+l.x*1.3+l.z)*.06;energy=.2+.15*sin(jt*1.1+l.x*2.);}
-            else{energy=front;d.y=(l.y+1.3)*sin(jt*.7+l.x*.8+l.z)*.05;}
-          }else if(part<1.5){d.x=min(travel*1.1,max(0.,2.55-l.x));energy=gate;}
-          else{d.y=sin(jt*.5+l.x*.4+l.z*.3)*.03*step(0.,l.y);energy=.5*front*step(l.y,0.);}
-        }else{
-          if(part<.5){
-            if(l.x< -1.05){float pulse=fract((l.x+3.75)*.22-jt*.16);energy=smoothstep(0.,.03,pulse)*(1.-smoothstep(.05,.2,pulse));d.y=sin(jt*.7+l.x*1.2+l.z)*.03;}
-            else if(l.x<1.2){d.xz=turn(jt*.2)*l.xz-l.xz;d.y=sin(jt*.6)*.04;float inner=step(length(l.xz),.42)*step(abs(l.y),.64);energy=mix(.55*pow(max(0.,sin(atan(l.z,l.x)*3.-jt*1.1+l.y*2.)),6.),.35+.45*pow(max(0.,sin(jt*1.8)),8.),inner);}
-            else{d.y=sin(jt*.6+l.y*1.7)*.05;d.z=sin(jt*.45+l.y)*.03;energy=.1+.3*pow(max(0.,sin(jt*.8-l.y*2.+l.z)),4.);}
-          }else if(part<1.5){d=l.x<0.?-l*travel*.92:normalize(l+vec3(.001))*min(travel*.9,max(0.,3.4-length(l)));energy=gate;}
-          else{d.y=sin(jt*.7+l.x*1.2+l.z)*.03*clamp(-l.x*.3,0.,1.);energy=.25*pow(max(0.,sin(l.x*1.5-jt*1.3)),4.);}
-        }
-        vec3 q=l+d;q.xz=turn(sin(jt*.22)*.14)*q.xz;q.y+=sin(jt*.5)*.07;
-        return vec4(m*(q-l),energy);
-      }
       void main(){
         float m=uMorph;vec3 p=mix(aFrom.xyz,aTo.xyz,m);vec3 direction=normalize(vec3(sin(aSeed*125.),cos(aSeed*73.),sin(aSeed*53.)));
         float born=smoothstep(aSeed*.3,aSeed*.3+.65,uArrival);p+=direction*(1.-born)*1.4;
@@ -177,7 +137,7 @@ try {
         float selected=nodeBody*(1.-step(.5,abs(aCareerNode-uCareerStep)));
         float focus=career*selected;
         p+=(p-careerCenter(aCareerNode))*focus*.22;
-        vec4 flow=uFlowWork>5.5?backendFlow(uFlowWork,p,part,aSeed,jt):experienceFlow(uFlowWork,p,part,aSeed,jt);
+        vec4 flow=experienceFlow(uFlowWork,p,part,aSeed,jt);
         float alive=uFlow*uMotion;p+=flow.xyz*alive;
         float contrast=(1.-step(.5,min(abs(uFlowWork-4.),abs(uFlowWork-1.))))*uFlow;
         if(part<2.5){p.xz*=1.+sin(jt*1.6)*.04*uJelly;if(part>.5&&part<1.5){float l=max(0.,1.6-p.y);p.x+=sin(l*1.4+jt*.8+atan(p.z,p.x)*2.)*l*.09*uJelly;p.z+=cos(l*1.1+jt*.6)*l*.06*uJelly;}p.y+=sin(jt*.45)*.12*uJelly;}
@@ -206,9 +166,8 @@ try {
   const motion = matchMedia('(prefers-reduced-motion: reduce)'), pointer = new THREE.Vector2(100, 100);
   let active = 0, transitionStart = null, frame = 0, last = null, time = 0, overlay = false, lowFrames = 0, effectiveCount = count;
   function render() { renderer.render(scene, camera); }
-  // Shader flow identities: professional 1-5 and backend 6-8 (targets 4-11).
   function syncFlow() {
-    const id = active >= 4 && active <= 11 ? active - 3 : 0;
+    const id = active >= 4 && active <= 8 ? active - 3 : 0;
     uniforms.uFlowWork.value = id; uniforms.uFlow.value = id ? 1 : 0;
   }
   function resize() {
@@ -234,15 +193,15 @@ try {
     if (motion.matches || instant) { uniforms.uMorph.value = 1; transitionStart = null; uniforms.uNameWeight.value = index === 0 ? 1 : 0; uniforms.uJelly.value = index === 3 ? 1 : 0; syncFlow(); render(); }
   }
   function draw(now) {
-    if (document.hidden || document.body.classList.contains('model-unavailable')) { frame = 0; last = null; return; }
+    if (document.hidden) { frame = 0; last = null; return; }
     const elapsed = last === null ? 0 : (now - last) / 1000, dt = Math.min(elapsed, .05); last = now; time += dt; uniforms.uTime.value = time;
     uniforms.uArrival.value = Math.min(1, uniforms.uArrival.value + dt * 1.05);
     const follow = 1 - Math.exp(-dt * 4);
     uniforms.uNameWeight.value += ((active === 0 ? 1 : 0) - uniforms.uNameWeight.value) * follow;
     uniforms.uJelly.value += ((active === 3 ? 1 : 0) - uniforms.uJelly.value) * follow;
-    const flowing = active >= 4 && active <= 11;
-    if (uniforms.uFlow.value < 0.04 && transitionStart === null) uniforms.uFlowWork.value = flowing ? active - 3 : 0;
-    uniforms.uFlow.value += ((flowing && transitionStart === null ? 1 : 0) - uniforms.uFlow.value) * follow;
+    const experience = active >= 4 && active <= 8;
+    if (uniforms.uFlow.value < 0.04 && transitionStart === null) uniforms.uFlowWork.value = experience ? active - 3 : 0;
+    uniforms.uFlow.value += ((experience && transitionStart === null ? 1 : 0) - uniforms.uFlow.value) * follow;
     if (active === 1 || active === 2) uniforms.uSpin.value += dt * .08;
     else uniforms.uSpin.value += (Math.round(uniforms.uSpin.value / (Math.PI * 2)) * Math.PI * 2 - uniforms.uSpin.value) * follow;
     if (transitionStart !== null) { const t = Math.min(1, (time - transitionStart) / 1.45); uniforms.uMorph.value = t * t * (3 - 2 * t); if (t === 1) transitionStart = null; }
@@ -256,14 +215,7 @@ try {
     if (motion.matches) { uniforms.uArrival.value = 1; uniforms.uMorph.value = 1; transitionStart = null; render(); }
     else if (!document.hidden) frame = requestAnimationFrame(draw);
   }
-  // A requested identity without a target (its optional module failed) shows
-  // the honest fallback; it never keeps or substitutes another scene's model.
-  function markModel(index) {
-    const missing = Number.isInteger(index) && !shapes[index];
-    document.body.classList.toggle('model-unavailable', missing);
-    if (!document.body.classList.contains('field-unavailable')) status.textContent = missing ? 'Model unavailable. Project links remain available.' : '';
-  }
-  addEventListener('portfolio:scene', event => { markModel(event.detail?.index); change(event.detail?.index, event.detail?.instant === true); resume(); });
+  addEventListener('portfolio:scene', event => change(event.detail?.index, event.detail?.instant === true));
   addEventListener('portfolio:career-step', event => {
     const index = event.detail?.index;
     if (!Number.isInteger(index) || index < 0 || index > 2) return;
@@ -342,7 +294,7 @@ try {
   const initialRoute = location.hash.slice(1).replace(/^work-/, '');
   const routeMode = initialRoute === 'resume' ? 'career' : initialRoute === 'experience' ? 'knowledge' : initialRoute;
   const initialWork = ['knowledge', 'replication', 'payments', 'career', 'contact'].indexOf(initialMode === 'projects' || !initialMode ? routeMode : initialMode);
-  const initialIndex = initialWork >= 0 ? 4 + initialWork : Number(document.querySelector('[data-renderer-scene][aria-pressed="true"]')?.dataset.rendererScene ?? 0);
+  const initialIndex = initialWork >= 0 ? 4 + initialWork : Number(document.querySelector('[data-scene][aria-pressed="true"]')?.dataset.scene ?? 0);
   uniforms.uArrival.value = initialIndex === 0 && !motion.matches ? 0 : 1;
-  resize(); markModel(initialIndex); change(initialIndex, true); render(); document.body.classList.add('field-ready'); resume(); dispatchEvent(new CustomEvent('portfolio:graphics-ready'));
+  resize(); change(initialIndex, true); render(); document.body.classList.add('field-ready'); resume(); dispatchEvent(new CustomEvent('portfolio:graphics-ready'));
 } catch { document.body.classList.remove('field-ready'); document.body.classList.add('field-unavailable'); status.textContent = 'Explore a project below.'; }

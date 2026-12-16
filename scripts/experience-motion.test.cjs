@@ -24,7 +24,7 @@ function frames() {
   const values = Object.fromEntries(['uTime', 'uArrival', 'uMotion', 'uNameWeight', 'uJelly', 'uFlow', 'uFlowWork', 'uSpin', 'uMorph', 'uForce'].map(key => [key, { value: 0 }]));
   values.uPointer = { value: { lerp() {} } };
   const context = vm.createContext({
-    Math, uniforms: values, document: { hidden: false, body: { classList: { contains: () => false } } }, active: 4,
+    Math, uniforms: values, document: { hidden: false }, active: 4,
     transitionStart: 0, transitionDuration: 1.45, time: 0, last: 0, frame: 0, lowFrames: 0,
     effectiveCount: 42000, overlay: false,
     motion: { matches: false }, pointer: {}, status: {}, render() {},
@@ -67,77 +67,6 @@ test('hidden frames do not advance flow time or identity', () => {
   assert.equal(state.time, 0);
   assert.equal(state.uniforms.uFlow.value, 0);
   assert.equal(state.uniforms.uFlowWork.value, 0);
-});
-
-// The user replaced backend screenshot stages with models (2026-12-11): a
-// backend view now draws; only a missing model or a hidden tab pauses.
-test('backend scenes draw their own gated flow, and only a missing model or hidden tab pauses', () => {
-  for (const index of [9, 10, 11]) {
-    const run = frames(), state = run.context; state.active = index;
-    state.document.body.classList.contains = name => name === 'backend-view';
-    run.tick(200);
-    assert(state.time > 3, 'a backend view keeps drawing');
-    assert.equal(state.frame, 1, 'the next frame is scheduled');
-    assert.equal(state.uniforms.uFlowWork.value, index - 3);
-    assert(state.uniforms.uFlow.value > .99);
-    const before = state.time; state.document.hidden = true; run.tick(30);
-    assert.equal(state.time, before); assert.equal(state.frame, 0);
-    state.document.hidden = false; run.tick(2); assert(state.time > before, 'returning to the tab resumes');
-    const missing = state.time; state.document.body.classList.contains = name => name === 'model-unavailable';
-    run.tick(30); assert.equal(state.time, missing); assert.equal(state.frame, 0);
-  }
-});
-
-test('switching backend, creative, professional and back morphs through each identity cleanly', () => {
-  const run = frames(), state = run.context, u = state.uniforms;
-  const visit = (index, expectedFlow) => { state.active = index; state.transitionStart = state.time; run.tick(220); assert.equal(u.uFlowWork.value, expectedFlow, `target ${index}`); };
-  visit(9, 6); assert(u.uFlow.value > .99);
-  visit(1, 0); assert(u.uFlow.value < .001); assert(u.uSpin.value > 0);
-  visit(5, 2); assert(u.uFlow.value > .99);
-  visit(11, 8); assert(u.uFlow.value > .99);
-  visit(10, 7);
-  const begin = source.indexOf('  function change('), end = source.indexOf('  function draw(', begin);
-  const attributes = Object.fromEntries(['aFrom', 'aTo', 'aColorFrom', 'aColorTo'].map(key => [key, { array: new Float32Array(4) }]));
-  const target = i => ({ positions: new Float32Array(4).fill(i), colors: new Float32Array(4).fill(i / 20) });
-  const shapes = Array.from({ length: 12 }, (_, i) => target(i)); delete shapes[10];
-  const context = vm.createContext({
-    active: 0, transitionStart: null, time: 0, shapes, geometry: { getAttribute: key => attributes[key] },
-    interpolateInto(from, to, t) { for (let i = 0; i < from.length; i++) from[i] += (to[i] - from[i]) * t; },
-    uniforms: Object.fromEntries(['uMorph', 'uArrival', 'uNameWeight', 'uJelly'].map(key => [key, { value: 1 }])),
-    motion: { matches: false }, endDrag() {}, syncFlow() {}, render() {},
-  });
-  context.uniforms.uInspect = { value: { set() {} } }; context.uniforms.uZoom = { value: 1 };
-  vm.runInContext(source.slice(begin, end), context);
-  for (const index of [9, 1, 5, 11]) {
-    context.change(index);
-    assert.equal(context.active, index); assert.equal(attributes.aTo.array[0], index);
-    assert.equal(context.uniforms.uMorph.value, 0, 'each change morphs from the current state');
-    context.uniforms.uMorph.value = .5;
-  }
-  assert(attributes.aFrom.array[0] > 0 && attributes.aFrom.array[0] < 11, 'the morph source is the captured interpolated state');
-  context.change(10);
-  assert.equal(context.active, 11, 'a missing backend target never takes another model');
-  assert.equal(attributes.aTo.array[0], 11);
-});
-
-test('backend reduced motion settles each model without scheduling animation', () => {
-  for (const index of [9, 10, 11]) {
-    const state = frames().context; state.active = index; state.motion.matches = true;
-    let scheduled = 0; state.cancelAnimationFrame = () => {}; state.requestAnimationFrame = () => { scheduled++; };
-    const syncStart = source.indexOf('  function syncFlow()'), syncEnd = source.indexOf('  function resize()', syncStart);
-    const resumeStart = source.indexOf('  function resume()'), resumeEnd = source.indexOf('  // A requested identity', resumeStart);
-    vm.runInContext(source.slice(syncStart, syncEnd) + source.slice(resumeStart, resumeEnd), state);
-    state.resume();
-    assert.equal(state.uniforms.uMotion.value, 0); assert.equal(state.uniforms.uFlowWork.value, index - 3);
-    assert.equal(state.uniforms.uFlow.value, 1); assert.equal(scheduled, 0);
-  }
-});
-
-test('the backend shader flow is selected only for identities 6-8 and stays motion-gated', () => {
-  assert.match(source, /vec4 flow=uFlowWork>5\.5\?backendFlow\(uFlowWork,p,part,aSeed,jt\):experienceFlow\(uFlowWork,p,part,aSeed,jt\);/);
-  assert.match(source, /float alive=uFlow\*uMotion;p\+=flow\.xyz\*alive;/);
-  const body = source.slice(source.indexOf('vec4 backendFlow('), source.indexOf('void main(){'));
-  assert(!/uMotion|uTime/.test(body), 'idle motion uses the gated flow clock passed in');
 });
 
 test('Resume joins the gated flow loop and pauses with hidden frames', () => {
@@ -245,7 +174,7 @@ test('renderer initializes direct work routes and the welcome name without a tou
   const begin = source.lastIndexOf('  const initialMode =');
   const end = source.indexOf('\n} catch', begin);
   assert(begin > 0 && end > begin);
-  for (const [selected, mode, hash, expected] of [[null, 'career', '', 7], [null, null, '#resume', 7], [null, null, '#work-payments', 6], [{ dataset: { rendererScene: '2' } }, null, '#nacre', 2], [{ dataset: { rendererScene: '10' } }, null, '#feature-flags', 10], [null, null, '', 0]]) {
+  for (const [selected, mode, hash, expected] of [[null, 'career', '', 7], [null, null, '#resume', 7], [null, null, '#work-payments', 6], [{ dataset: { scene: '2' } }, null, '#nacre', 2], [null, null, '', 0]]) {
     const calls = [];
     const context = vm.createContext({
       document: {
@@ -255,7 +184,6 @@ test('renderer initializes direct work routes and the welcome name without a tou
       location: { hash },
       uniforms: { uArrival: { value: 0 } }, motion: { matches: false },
       resize() { calls.push('resize'); },
-      markModel(index) { assert.equal(index, expected); },
       change(index, instant) { assert.equal(instant, true); calls.push(index); },
       render() { calls.push('render'); },
       resume() { calls.push('resume'); },

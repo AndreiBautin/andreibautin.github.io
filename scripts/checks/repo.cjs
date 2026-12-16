@@ -23,7 +23,7 @@ module.exports = [
     }
   }],
   ['particle boundary', (c) => {
-    for (const file of ['particle-shapes.js', 'work-shapes.js', 'backend-shapes.js']) {
+    for (const file of ['particle-shapes.js', 'work-shapes.js']) {
       const source = c.read('dist/' + file);
       assert(!/\b(window|document|navigator|THREE|Date)\b|Math\.random|\bimport\b/.test(source), `${file} must remain deterministic and browser-free`);
     }

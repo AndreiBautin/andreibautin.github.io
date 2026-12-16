@@ -1,15 +1,5 @@
 # Architecture
 
-Project grouping now has an explicit parent stage. A Projects click enters
-`dist/script.js` showProjectGroups, a group choice selects semantic project
-metadata, and select updates its caption, field notes and optional verified
-destination from `dist/backend-releases.js`. Every project dispatches its
-explicit particle target to `dist/hero.js`: creative 1-3, backend 9-11 from
-`dist/backend-shapes.js` (shader flow identities 6-8). No backend entry is
-interpreted as a professional target. A retained real capture appears on the
-stage only when graphics or the backend model are unavailable. See
-`docs/PROJECT-GROUPS.md` for routes and release limits.
-
 A static site with no domain layer: nothing here has rules beyond showing
 the resume, so there are no layers. `dist/` is published to GitHub Pages
 unchanged; the scripts in `scripts/` generate parts of it ahead of time and
@@ -101,11 +91,7 @@ unchanged; the scripts in `scripts/` generate parts of it ahead of time and
    and pointer bounds. Desktop camera scale, offsets and composition are unchanged.
    Enhanced phones use one contextual bottom row: Home's sections, then the
    current section's choices, replaced by note steps while project details are
-   open. Every interior also shows the one shared `#section-navigation` as a
-   thin-rule top rail beside Back (user decision 2026-12-11, superseding
-   Home-only parent links), so Resume, Experience, Projects and Contact switch
-   directly; the rail takes no bottom row and only its links take pointers.
-   Landscape confines it to the model column. The top-left Back closes notes before leaving a section for Home;
+   open. The top-left Back closes notes before leaving a section for Home;
    sibling tab changes are not a history stack. Existing note controls and
    Contact actions move outside scrolling panels on phones and return to their
    original desktop owners on breakpoint changes. Experience
@@ -159,6 +145,7 @@ half-twist ribbon, and a bell with filament chains and radial internals.
 Professional page faces share a tilted frame; milestone trails are tilted and
 animated by the renderer. Interleaved bands keep adaptive prefixes representative.
 These descriptive comments live here rather than in the transferred target
-modules. The compressed hero budget rose deliberately from 150 KB to 158 KB on
-2026-12-11 for the three backend models (about 6 KB with their shader flow).
+modules so direct manipulation fits the unchanged 150 KB compressed hero budget.
 No geometry algorithm or rendering target changed in the gesture correction.
+
+The phone interiors keep the existing shared top rail beside Back; the three independent creative projects use the contextual bottom row. The top rail remains keyboard accessible and takes no bottom row.
