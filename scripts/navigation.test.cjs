@@ -175,7 +175,7 @@ test('welcome context responds to focused choices without navigating or starting
   f.ids.get('welcome-experience').emit('blur');
   assert.equal(f.ids.get('scene-title').textContent, 'Software Engineer');
   f.ids.get('welcome-projects').emit('pointerenter');
-  assert.equal(f.ids.get('scene-title').textContent, 'Independent experiments');
+  assert.equal(f.ids.get('scene-title').textContent, 'Complementary engineering');
   f.buttons[2].emit('click'); f.ids.get('welcome-projects').emit('pointerleave');
   assert.equal(f.ids.get('scene-title').textContent, 'NACRE', 'stale hover cannot overwrite a selected scene');
   assert.equal(f.timers.length, 0);

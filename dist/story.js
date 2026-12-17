@@ -1,6 +1,6 @@
 // Optional stage enhancements. The single-screen application works without them.
 let workUI = null, disposed = false;
-import('./work-ui.js?v=f6d316b31d').then(module => {
+import('./work-ui.js?v=9db09eafe0').then(module => {
   if (disposed) return;
   workUI = module.mountWorkUI(document);
   dispatchEvent(new CustomEvent('portfolio:work-ready'));

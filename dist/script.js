@@ -1,7 +1,7 @@
 // UI and direct project links do not depend on the graphics renderer.
 document.body.classList.add('mobile-stage');
 const projects = [
-  ['index', '', 'Software Engineer', '7+ years building enterprise applications with .NET, React, and Azure.', './Andrei_Bautin_Resume.pdf', 'Explore my background'],
+  ['index', '', 'Software Engineer', 'Senior software engineer focused on C#/.NET and Azure backend systems. 7+ years building enterprise applications, with architecture ownership, asynchronous messaging and production observability.', './Andrei_Bautin_Resume.pdf', 'Explore my background'],
   ['terra', 'Procedural planet explorer', 'TERRA', 'Generate a world from a seed, fly through its landscapes, and share the same planet by link.', 'https://andreibautin.github.io/planet-generator/', 'Open TERRA'],
   ['nacre', 'Liquid sculpture studio', 'NACRE', 'Shape slime, clay, or ice. Move, sculpt, slice, and smooth directly.', 'https://liquid-sculpture-studio.andreibautin94.chatgpt.site/', 'Open NACRE'],
   ['pelagic', 'Interactive ocean life', 'PELAGIC', 'Explore a luminous jellyfish, manta, and hammerhead, and shape each animal\'s appearance.', 'https://pelagic.andreibautin94.chatgpt.site/', 'Open PELAGIC'],
@@ -141,7 +141,7 @@ document.getElementById('scene-launch').addEventListener('click', event => {
 const homePreviews = [
   ['welcome-resume', 'Resume', 'Career & credentials', 'Explore my career milestones, Azure certifications and the full resume.'],
   ['welcome-experience', 'Experience', 'Engineering in practice', 'Explore the problem, my contribution and the outcome across three professional projects.'],
-  ['welcome-projects', 'Projects', 'Independent experiments', 'Explore TERRA, NACRE and PELAGIC, then open their working applications.'],
+  ['welcome-projects', 'Projects', 'Complementary engineering', 'Explore deterministic generation, GPU interaction and browser rendering in TERRA, NACRE and PELAGIC. See field notes for compatibility and dated release evidence.'],
   ['welcome-contact', 'Contact', 'Get in touch', 'Find my email, LinkedIn and GitHub, or download the full resume.'],
 ];
 function welcomePreview(copy) {

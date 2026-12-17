@@ -330,7 +330,7 @@ test('work views carry short factual copy, a three-step switcher and an abstract
   dispose();
 });
 
-test('career offers three selectable milestones without persistent PDF and Contact actions', () => {
+test('career offers three selectable milestones and a direct keyboard-focusable PDF link', () => {
   const f = fixture();
   const emphasized = [];
   f.win.addEventListener('portfolio:career-step', event => emphasized.push(event.detail.index));
@@ -383,7 +383,10 @@ test('career offers three selectable milestones without persistent PDF and Conta
   assert.equal(steps[2].fire('keydown', { key: 'ArrowDown' }).defaultPrevented, false, 'other keys pass through');
   assert.deepEqual(f.seen.filter((m) => m !== 'career'), [], 'milestones never navigate');
   const pdf = v.all((e) => e.getAttribute('href') === './Andrei_Bautin_Resume.pdf');
-  assert.equal(pdf.length, 0);
+  assert.equal(pdf.length, 1);
+  assert.equal(pdf[0].textContent, 'Resume (PDF)');
+  pdf[0].focus();
+  assert.equal(f.doc.activeElement, pdf[0]);
   assert.equal(v.all((e) => e.classList.contains('work-actions')).length, 0);
   assert(fs.existsSync(path.join(ROOT, 'dist/Andrei_Bautin_Resume.pdf')));
   dispose();

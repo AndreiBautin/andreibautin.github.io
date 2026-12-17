@@ -31,7 +31,7 @@ export const CONTENT = Object.freeze({
   knowledge: {
     eyebrow: '3Cloud · Azure RAG platform',
     title: 'Engineering knowledge assistant',
-    lede: 'Led architecture and delivery of an Azure RAG platform for searching engineering documentation in natural language. Built with Azure OpenAI, Azure AI Search, Blob Storage, .NET and React/TypeScript.',
+    lede: 'Owned architecture across development, QA and production; stabilized a delayed Azure RAG platform and led it to a production-ready release for engineering documentation. Built with .NET, Azure OpenAI, AI Search, Blob Storage and React/TypeScript.',
     steps: [
       'Inherited a delayed RAG platform whose architecture had to be stabilized before it could reach production.',
       'Designed the assistant end to end and owned its architecture across development, QA and production, with stakeholders and infrastructure. Added Application Insights, alerts and traces while building it.',
@@ -41,20 +41,20 @@ export const CONTENT = Object.freeze({
   replication: {
     eyebrow: '3Cloud · Azure Service Bus',
     title: 'Asynchronous data replication',
-    lede: 'Replaced a serialized data-replication path with an asynchronous Azure Service Bus design.',
+    lede: 'Designed an asynchronous Azure Service Bus replacement for serialized replication, improving throughput. Used Application Insights and alerts to check delivery completeness in the observed workload.',
     steps: [
       'Data replication ran through a serialized path.',
       'Designed the asynchronous Service Bus replacement and instrumented it with Application Insights and alerting.',
-      'Throughput improved, and the telemetry proved every message replicated without loss.',
+      'Throughput improved; Application Insights and alerts supported delivery-completeness checks for the observed workload. This is not a guarantee of loss-free delivery under every failure condition.',
     ],
   },
   payments: {
-    eyebrow: 'Brainspire / 3Cloud · Automation',
+    eyebrow: 'Software Engineer · June 2019 - September 2024',
     title: 'Payment automation',
-    lede: 'Automated payment-processing workflows, including a microservice integrated with a bank.',
+    lede: 'In my previous Software Engineer role, automated payment-processing workflows that eliminated more than 11 hours of manual work each day.',
     steps: [
       'Payment processing relied on manual work every day.',
-      'Automated the payment-processing workflows and built a microservice integrated with a bank.',
+      'Automated payment-processing workflows as part of the previous Software Engineer role.',
       'Eliminated more than 11 hours of manual work each day.',
     ],
   },
@@ -258,7 +258,7 @@ export function mountWorkUI(root = document) {
       }, true);
       career = sw;
       sw.row.hidden = true;
-      section.append(sw.wrap);
+      section.append(resumeLink(), sw.wrap);
     } else {
       const email = link('work-email', `mailto:${EMAIL}`, EMAIL);
       const copy = attrs(el('button', 'work-link work-copy', 'Copy email'), { type: 'button' });
