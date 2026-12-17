@@ -1,6 +1,19 @@
 # Andrei Bautin portfolio
 
-Public portfolio: https://andreibautin.github.io/ — no login required.
+Explore Andrei Bautin's public graphics projects through interactive demos.
+The Experience section covers his professional work with .NET and Azure.
+
+**Live demo:** [Andrei Bautin portfolio](https://andreibautin.github.io/)
+
+On Dec 17, 2026, the GitHub Pages deployment was verified at [commit `991109d`](https://github.com/andreibautin/andreibautin.github.io/commit/991109dae6cd04798f64410161666e090495818d).
+
+**Verify:** `npm run verify`
+
+**Engineering decision and tradeoff:** Publish `dist/` directly as the source,
+without a build step. Delivery stays simple, but generated asset freshness must
+be enforced by verification: stale output fails before push.
+
+## Exploring the portfolio
 
 An extruded particle name shares a scene with a planet, folded ribbon, and
 jellyfish. The same dots transform between all four forms. Pointer movement
@@ -15,21 +28,10 @@ shows the settled name immediately.
 See [section navigation](docs/SECTIONS.md).
 The [opening handoff](docs/OPENING.md) explains renderer readiness and fallbacks.
 
-## Run it
-
-Double-click `start-app.bat` (Node.js 20 or newer). It starts the preview,
-waits until http://127.0.0.1:4357 serves this portfolio, and opens that
-address once. `start-app.bat --no-browser` does the same without a browser
-or a pause, for an operator that will refresh the page itself. Details are
-in [startup](docs/STARTUP.md). `npm run dev` still serves the same port.
-`npm run verify` is the gate; after cloning, run
-`git config core.hooksPath .githooks` so it also gates every push. The
-launcher does not change that Git setting.
-
 ## The idea
 
 There is no build: `dist/` is the source, published to GitHub Pages as-is.
-What a build would normally guarantee, `verify` pins instead — every
+What a build would normally guarantee, `verify` pins instead - every
 generated file (stamped links, the Three.js subset, the logo module, the
 font subset) is checked against its generator, so a stale one fails the push
 rather than reaching the site.
@@ -49,3 +51,14 @@ the live demos do and which checks remain incomplete.
 The scene uses shader animation and analytic pointer forces, not a physical
 fluid solver. Reduced motion keeps a still with instant scene changes. If
 WebGL is unavailable, the HTML identity and project controls remain usable.
+
+## Run it
+
+Double-click `start-app.bat` (Node.js 20 or newer). It starts the preview,
+waits until http://127.0.0.1:4357 serves this portfolio, and opens that
+address once. `start-app.bat --no-browser` does the same without a browser
+or a pause, for an operator that will refresh the page itself. Details are
+in [startup](docs/STARTUP.md). `npm run dev` still serves the same port.
+`npm run verify` is the gate; after cloning, run
+`git config core.hooksPath .githooks` so it also gates every push. The
+launcher does not change that Git setting.
