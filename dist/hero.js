@@ -136,7 +136,7 @@ try {
         float nodeBody=step(-.5,aCareerNode);
         float selected=nodeBody*(1.-step(.5,abs(aCareerNode-uCareerStep)));
         float focus=career*selected;
-        p+=(p-careerCenter(aCareerNode))*focus*.22;
+        p+=(p-careerCenter(aCareerNode))*focus*.16;
         vec4 flow=experienceFlow(uFlowWork,p,part,aSeed,jt);
         float alive=uFlow*uMotion;p+=flow.xyz*alive;
         float contrast=(1.-step(.5,min(abs(uFlowWork-4.),abs(uFlowWork-1.))))*uFlow;
@@ -147,11 +147,12 @@ try {
         float t=uTime*uMotion;p+=vec3(sin(p.y*1.4+t*.45+aSeed*5.),cos(p.x*1.1+t*.3+aSeed*5.),sin(t*.4+p.x))*.035*uMotion;
         vec2 delta=p.xy-uPointer;float influence=exp(-dot(delta,delta)*.65)*uForce*uMotion;p.xy+=vec2(delta.y,-delta.x)*influence*.65;p.z+=influence*1.4;
         float age=uTime-uWave.z;float ring=exp(-pow((length(p.xy-uWave.xy)-age*5.)*1.8,2.))*exp(-max(0.,age)*.8)*step(0.,age)*uMotion;p+=direction*ring*.8;
-        vec4 view=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*view;gl_PointSize=clamp((1.7+aSeed*1.8)*(1.+.28*flow.w*alive+focus*.38)*(1.-contrast*.15)*uRatio*16./max(5.,-view.z),1.,5.);
+        vec4 view=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*view;gl_PointSize=clamp((1.7+aSeed*1.8)*(1.+.28*flow.w*alive+focus*.08)*(1.-contrast*.15)*uRatio*16./max(5.,-view.z),1.,5.);
         float depth=clamp(.76+p.z*.24, .52, 1.22);
         vColor=mix(aColorFrom,aColorTo,m)*mix(1.,depth,uFlow)+vec3(.2,.38,.18)*flow.w*alive+ring*.2;
         vColor*=1.-career*nodeBody*(1.-selected)*.35;
-        vColor+=vec3(.22,.3,.16)*focus;
+        // Keep milestone hues intact; the slight outline expansion signals focus.
+        vColor*=1.-focus*.12;
         vAlpha=mix(.52,.85,aSeed)*born*mix(1.,.75,contrast);if(mix(aFrom.w,aTo.w,m)>2.5)vAlpha*=.4;
         if(part>.5&&part<1.5)vAlpha*=mix(1.,flow.w,alive);
       }`,
