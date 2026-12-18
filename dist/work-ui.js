@@ -64,7 +64,7 @@ export const CONTENT = Object.freeze({
     milestones: [
       ['May 2019', 'B.S., Applied Computing Technology', 'Colorado State University, Fort Collins, Colorado.'],
       ['June 2019', 'Software Engineer, Brainspire / 3Cloud', 'Built web applications and Azure solutions for healthcare, insurance, retail and industrial clients with .NET, Vue.js, React and SQL Server.'],
-      ['Sept 2024', 'Senior Software Engineer, 3Cloud', 'At 3Cloud, a Cognizant company, delivered the knowledge assistant and Service Bus replication work. Mentored and onboarded 5+ engineers through code reviews, architecture guidance and shared standards.'],
+      ['Sept 2024', 'Senior Software Engineer, 3Cloud / Cognizant', 'At 3Cloud, a Cognizant company, delivered the knowledge assistant and Service Bus replication work. Mentored and onboarded 5+ engineers through code reviews, architecture guidance and shared standards.'],
     ],
   },
   contact: {
