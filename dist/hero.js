@@ -128,7 +128,8 @@ try {
         float born=smoothstep(aSeed*.3,aSeed*.3+.65,uArrival);p+=direction*(1.-born)*1.4;
         float nt=uTime*uMotion;
         p.yz=turn((.08+sin(nt*.48)*.12)*uNameWeight)*p.yz;
-        p.xz=turn(uSpin+(-.12+sin(nt*.65)*.38)*uNameWeight)*p.xz;
+        // Keep the name readable at the away-facing peak without changing manual inspection.
+        p.xz=turn(uSpin+(-.12+sin(nt*.65)*.26)*uNameWeight)*p.xz;
         p.xy=turn(sin(nt*.38)*.025*uNameWeight)*p.xy;
         p.y+=sin(nt*.8)*.18*uNameWeight;
         float part=mix(aFrom.w,aTo.w,m);float jt=uTime*uMotion;
