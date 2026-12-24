@@ -17,6 +17,7 @@ try {
   const pixels = ink.getImageData(0, 0, 1536, 768).data, mask = new Uint8Array(1536 * 768);
   for (let i = 0; i < mask.length; i++) mask[i] = pixels[i * 4 + 3];
   shapes[0] = createNameShape(mask, 1536, 768, count);
+  for (let p=shapes[0].positions,i=0;i<p.length;i+=4) if(p[i+1]<0&&p[i]>-2.974&&p[i]<-1.38){p[i]+=.05;p[i+2]*=.4;p[i+3]=-1;}
   try {
     const { createWorkShapes } = await import('./work-shapes.js?v=ddab16c567');
     shapes.push(...createWorkShapes(count));
@@ -128,7 +129,6 @@ try {
         float born=smoothstep(aSeed*.3,aSeed*.3+.65,uArrival);p+=direction*(1.-born)*1.4;
         float nt=uTime*uMotion;
         p.yz=turn((.08+sin(nt*.48)*.12)*uNameWeight)*p.yz;
-        // Keep the name readable at the away-facing peak without changing manual inspection.
         p.xz=turn(uSpin+(-.12+sin(nt*.65)*.26)*uNameWeight)*p.xz;
         p.xy=turn(sin(nt*.38)*.025*uNameWeight)*p.xy;
         p.y+=sin(nt*.8)*.18*uNameWeight;
@@ -146,13 +146,12 @@ try {
         p*=uZoom*uPresentation;
         p*=mix(1.,mix(uShapeScale,uNameScale,uNameWeight),uMobile);p.x+=mix(1.4,0.,uMobile);p.y+=mix(.5,uY,uMobile);
         float t=uTime*uMotion;p+=vec3(sin(p.y*1.4+t*.45+aSeed*5.),cos(p.x*1.1+t*.3+aSeed*5.),sin(t*.4+p.x))*.035*uMotion;
-        vec2 delta=p.xy-uPointer;float influence=exp(-dot(delta,delta)*.65)*uForce*uMotion;p.xy+=vec2(delta.y,-delta.x)*influence*.65;p.z+=influence*1.4;
+        vec2 delta=p.xy-uPointer;float influence=exp(-dot(delta,delta)*.65)*uForce*uMotion*(1.+.75*min(part,0.));p.xy+=vec2(delta.y,-delta.x)*influence*.65;p.z+=influence*1.4;
         float age=uTime-uWave.z;float ring=exp(-pow((length(p.xy-uWave.xy)-age*5.)*1.8,2.))*exp(-max(0.,age)*.8)*step(0.,age)*uMotion;p+=direction*ring*.8;
         vec4 view=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*view;gl_PointSize=clamp((1.7+aSeed*1.8)*(1.+.28*flow.w*alive+focus*.08)*(1.-contrast*.15)*uRatio*16./max(5.,-view.z),1.,5.);
         float depth=clamp(.76+p.z*.24, .52, 1.22);
         vColor=mix(aColorFrom,aColorTo,m)*mix(1.,depth,uFlow)+vec3(.2,.38,.18)*flow.w*alive+ring*.2;
         vColor*=1.-career*nodeBody*(1.-selected)*.35;
-        // Keep milestone hues intact; the slight outline expansion signals focus.
         vColor*=1.-focus*.12;
         vAlpha=mix(.52,.85,aSeed)*born*mix(1.,.75,contrast);if(mix(aFrom.w,aTo.w,m)>2.5)vAlpha*=.4;
         if(part>.5&&part<1.5)vAlpha*=mix(1.,flow.w,alive);
