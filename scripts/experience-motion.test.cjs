@@ -149,8 +149,9 @@ test('centered phone and desktop framing keeps bounded Resume geometry inside th
   for (const [width, height, viewportHeight = height] of [[1024, 1366], [900, 1200], [900, 1000], [1000, 900], [1280, 1024], [320, 328, 568], [375, 427, 667], [390, 604, 844], [430, 692, 932], [844, 246, 390], [568, 176, 320], [320, 164, 568], [1920, 1080]]) {
     const camera = { aspect: 1, position: { z: 15, set(_x, _y, z) { this.z = z; } }, updateProjectionMatrix() {} };
     const uniforms = Object.fromEntries(['uRatio', 'uMobile', 'uNameScale', 'uShapeScale', 'uY', 'uPresentation'].map(key => [key, { value: 0 }]));
-    const context = vm.createContext({ Math, innerWidth: width, innerHeight: viewportHeight, canvas: { clientWidth: width, clientHeight: height }, camera, uniforms, renderer: { setSize() {}, getPixelRatio() { return 1; } }, render() {} });
-    vm.runInContext(source.slice(begin, end), context); context.resize();
+    const context = vm.createContext({ Math, innerWidth: width, innerHeight: viewportHeight, canvas: { clientWidth: width, clientHeight: height }, camera, uniforms, renderer: { setSize() {}, getPixelRatio() { return 1; } }, transitionStart: null, currentFrame() { return { scale: 1, x: 0, y: 0 }; } });
+    // Original base framing is unchanged; work-framing.test covers the new per-target fit.
+    vm.runInContext(source.slice(begin, end) + '\nfunction render(){ uniforms.uPresentation.value = basePresentation; }', context); context.resize();
     const compact = uniforms.uMobile.value, scale = (compact ? uniforms.uShapeScale.value : 1) * uniforms.uPresentation.value;
     assert(uniforms.uPresentation.value > 1, 'default model framing is slightly enlarged');
     if (width < 600) {
@@ -205,10 +206,13 @@ test('instant startup paints the work target without the name-to-work morph', ()
     geometry: { getAttribute: key => attributes[key] }, interpolateInto() {},
     uniforms: Object.fromEntries(['uMorph', 'uArrival', 'uWork', 'uNameWeight', 'uJelly'].map(key => [key, { value: key === 'uNameWeight' ? 1 : 0 }])),
     motion: { matches: false }, endDrag() {}, syncFlow() {}, render() {},
+    frameFrom: { scale: 1, x: 0, y: 0 }, frameTo: { scale: 1, x: 0, y: 0 },
+    currentFrame() { return { scale: 1, x: 0, y: 0 }; },
   });
   context.uniforms.uInspect = { value: { set() {} } };
   context.uniforms.uZoom = { value: 1 };
-  vm.runInContext(source.slice(begin, end), context);
+  const frameBegin = source.indexOf('  function frameAt(m)'), frameEnd = source.indexOf('  function currentFrame()', frameBegin);
+  vm.runInContext(source.slice(frameBegin, frameEnd) + source.slice(begin, end), context);
   context.change(7, true);
   assert.equal(context.active, 7); assert.equal(context.uniforms.uMorph.value, 1);
   assert.equal(context.uniforms.uNameWeight.value, 0); assert.equal(context.transitionStart, null);

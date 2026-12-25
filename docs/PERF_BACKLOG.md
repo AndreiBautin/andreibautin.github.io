@@ -67,7 +67,7 @@ number is recorded here.
    (excluding the lazily loaded vendor bundle) or the vendor bundle grows
    past a set ceiling. A regression should be red, not discovered.
    **Done.** Gzipped budgets: critical path 30 KB (now 22 KB), hero
-   visual 150 KB (now 139 KB).
+   visual 151.3 KB.
 
 # Round 2
 

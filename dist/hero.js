@@ -22,6 +22,46 @@ try {
     const { createWorkShapes } = await import('./work-shapes.js?v=ddab16c567');
     shapes.push(...createWorkShapes(count));
   } catch {}
+  // Fit professional shapes without changing Home or project geometry.
+  const workTargets = [1.12, 1.04, 1.29, 1.5, 1.25];
+  function frameEnvelope(p) {
+    let min = Infinity, max = -Infinity;
+    for (let i = 2; i < p.length; i += 4) { min = Math.min(min, p[i]); max = Math.max(max, p[i]); }
+    const bins = Array.from({ length: 12 }, () => [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]);
+    const range = Math.max(.001, max - min);
+    for (let i = 0; i < p.length; i += 4) {
+      const b = bins[Math.min(11, Math.floor((p[i+2] - min) / range * 12))];
+      for (let j = 0; j < 3; j++) { b[j] = Math.min(b[j], p[i+j]); b[j+3] = Math.max(b[j+3], p[i+j]); }
+    }
+    return bins.filter(b => Number.isFinite(b[0]));
+  }
+  function fitWorkFrame(envelope, target, width, height, distance, base, responsive, shiftX, shiftY, limits) {
+    const neutral = { scale: 1, x: 0, y: 0 };
+    if (!envelope || width <= 0 || height <= 0) return neutral;
+    const t = 2 * Math.tan(42 * Math.PI / 360) / height, pad = .2;
+    function fit(scale) {
+      const k = scale * base * responsive;
+      let a = -Infinity, b = Infinity, c = -Infinity, d = Infinity;
+      for (const e of envelope) for (const z of [e[2] - pad, e[5] + pad]) {
+        const u = t * (distance - z * k);
+        if (u <= 0) return null;
+        a = Math.max(a, (limits.left - width / 2) * u - (e[0] - pad) * k - shiftX);
+        b = Math.min(b, (limits.right - width / 2) * u - (e[3] + pad) * k - shiftX);
+        c = Math.max(c, (height / 2 - limits.bottom) * u - (e[1] - pad) * k - shiftY);
+        d = Math.min(d, (height / 2 - limits.top) * u - (e[4] + pad) * k - shiftY);
+      }
+      return a > b || c > d ? null : { scale, x: Math.max(a, Math.min(b, 0)), y: Math.max(c, Math.min(d, 0)) };
+    }
+    let result = fit(1);
+    if (!result) return neutral;
+    let lo = 1, hi = target;
+    for (let i = 0; i < 10; i++) {
+      const step = i === 0 ? hi : (lo + hi) / 2, next = fit(step);
+      if (next) { result = next; lo = step; } else hi = step;
+    }
+    return result;
+  }
+  const workEnvelopes = shapes.slice(4, 9).map(shape => frameEnvelope(shape.positions));
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' }); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.debug.onShaderError = () => { throw new Error('Particle shader unavailable'); };
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, .1, 100), geometry = new THREE.BufferGeometry();
@@ -36,7 +76,7 @@ try {
   const material = new THREE.ShaderMaterial({ uniforms, transparent: true, depthWrite: false, blending: uniforms.uLight.value ? THREE.NormalBlending : THREE.AdditiveBlending,
     vertexShader: `
       attribute vec4 aFrom;attribute vec4 aTo;attribute vec3 aColorFrom;attribute vec3 aColorTo;attribute float aSeed,aCareerNode;
-      uniform float uTime,uMorph,uArrival,uForce,uRatio,uMotion,uMobile,uNameScale,uShapeScale,uY,uSpin,uJelly,uNameWeight,uFlow,uFlowWork,uZoom,uCareerStep,uPresentation;uniform vec2 uPointer,uInspect;uniform vec3 uWave;
+      uniform float uTime,uMorph,uArrival,uForce,uRatio,uMotion,uMobile,uNameScale,uShapeScale,uY,uSpin,uJelly,uNameWeight,uFlow,uFlowWork,uZoom,uCareerStep,uPresentation;uniform vec2 uPointer,uInspect,uFrameOffset;uniform vec3 uWave;
       varying vec3 vColor;varying float vAlpha;
       mat2 turn(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
       vec3 careerCenter(float n){return n<.5?vec3(-3.1,-1.82,.32):(n<1.5?vec3(-1.05,-.55,-.8):vec3(1.15,.72,.9));}
@@ -144,7 +184,7 @@ try {
         if(part<2.5){p.xz*=1.+sin(jt*1.6)*.04*uJelly;if(part>.5&&part<1.5){float l=max(0.,1.6-p.y);p.x+=sin(l*1.4+jt*.8+atan(p.z,p.x)*2.)*l*.09*uJelly;p.z+=cos(l*1.1+jt*.6)*l*.06*uJelly;}p.y+=sin(jt*.45)*.12*uJelly;}
         p.yz=turn(uInspect.y)*p.yz;p.xz=turn(uInspect.x)*p.xz;
         p*=uZoom*uPresentation;
-        p*=mix(1.,mix(uShapeScale,uNameScale,uNameWeight),uMobile);p.x+=mix(1.4,0.,uMobile);p.y+=mix(.5,uY,uMobile);
+        p*=mix(1.,mix(uShapeScale,uNameScale,uNameWeight),uMobile);p.x+=mix(1.4,0.,uMobile);p.y+=mix(.5,uY,uMobile);p.xy+=uFrameOffset;
         float t=uTime*uMotion;p+=vec3(sin(p.y*1.4+t*.45+aSeed*5.),cos(p.x*1.1+t*.3+aSeed*5.),sin(t*.4+p.x))*.035*uMotion;
         vec2 delta=p.xy-uPointer;float influence=exp(-dot(delta,delta)*.65)*uForce*uMotion*(1.+.75*min(part,0.));p.xy+=vec2(delta.y,-delta.x)*influence*.65;p.z+=influence*1.4;
         float age=uTime-uWave.z;float ring=exp(-pow((length(p.xy-uWave.xy)-age*5.)*1.8,2.))*exp(-max(0.,age)*.8)*step(0.,age)*uMotion;p+=direction*ring*.8;
@@ -162,11 +202,38 @@ try {
   uniforms.uInspect = { value: new THREE.Vector2(0, 0) };
   uniforms.uZoom = { value: 1 };
   uniforms.uPresentation = { value: 1.12 };
+  uniforms.uFrameOffset = { value: new THREE.Vector2(0, 0) };
   const selectedCareerTab = document.querySelector('.work-milestones [aria-selected="true"]');
   uniforms.uCareerStep = { value: Number(selectedCareerTab?.id.slice(-1) ?? 0) };
   const motion = matchMedia('(prefers-reduced-motion: reduce)'), pointer = new THREE.Vector2(100, 100);
   let active = 0, transitionStart = null, frame = 0, last = null, time = 0, overlay = false, lowFrames = 0, effectiveCount = count;
-  function render() { renderer.render(scene, camera); }
+  const neutralFrame = { scale: 1, x: 0, y: 0 };
+  let basePresentation = 1.12, frameFrom = neutralFrame, frameTo = neutralFrame;
+  function frameAt(m) {
+    return { scale: frameFrom.scale + (frameTo.scale - frameFrom.scale) * m,
+      x: frameFrom.x + (frameTo.x - frameFrom.x) * m, y: frameFrom.y + (frameTo.y - frameFrom.y) * m };
+  }
+  function currentFrame() {
+    if (active < 4 || active > 8) return neutralFrame;
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    const phone = innerWidth <= 600 || innerWidth <= 1000 && innerHeight <= 500;
+    const mobile = uniforms.uMobile.value === 1;
+    const inset = Math.max(12, width * .035);
+    const left = !mobile ? Math.min(width * .4, width * .05 + Math.min(width * .32, 430) + 12) : inset;
+    const limits = { left, right: width - inset, top: phone ? Math.min(44, height * .14) : height * .05,
+      bottom: height - (phone ? 12 : height * .08) };
+    const envelope = workEnvelopes[active - 4];
+    // Payment flow advances right by up to .9 world units; reserve that on phone.
+    const fitEnvelope = active === 6 && phone ? envelope.map(e => [e[0], e[1], e[2], e[3] + .9, e[4], e[5]]) : envelope;
+    return fitWorkFrame(fitEnvelope, workTargets[active - 4], width, height, camera.position.z,
+      basePresentation, mobile ? uniforms.uShapeScale.value : 1, mobile ? 0 : 1.4, mobile ? uniforms.uY.value : .5, limits);
+  }
+  function render() {
+    const f = frameAt(uniforms.uMorph.value);
+    uniforms.uPresentation.value = basePresentation * f.scale;
+    uniforms.uFrameOffset.value.set(f.x, f.y);
+    renderer.render(scene, camera);
+  }
   function syncFlow() {
     const id = active >= 4 && active <= 8 ? active - 3 : 0;
     uniforms.uFlowWork.value = id; uniforms.uFlow.value = id ? 1 : 0;
@@ -174,23 +241,24 @@ try {
   function resize() {
     const width = canvas.clientWidth, height = canvas.clientHeight, phone = innerWidth <= 600 || innerWidth <= 1000 && innerHeight <= 500; camera.aspect = width / Math.max(1, height); camera.position.set(0, 0, camera.aspect < 1 ? 18 : 15); camera.updateProjectionMatrix();
     renderer.setSize(width, height, false); uniforms.uRatio.value = renderer.getPixelRatio(); uniforms.uMobile.value = phone || width < 900 || camera.aspect < 1.3 ? 1 : 0;
-    uniforms.uPresentation.value = phone ? 1.08 : 1.12;
+    basePresentation = phone ? 1.08 : 1.12;
     const worldWidth = 2 * camera.position.z * Math.tan(42 * Math.PI / 360) * camera.aspect;
     uniforms.uY.value = phone ? 0 : 2.1;
     uniforms.uNameScale.value = Math.min(phone ? 1.15 : .8, worldWidth / (phone ? 11.8 : 17));
-    uniforms.uShapeScale.value = Math.min(phone ? camera.aspect < 1 ? 1.25 : .95 : .65, worldWidth / (phone ? 10.3 : 11.5)); render();
+    uniforms.uShapeScale.value = Math.min(phone ? camera.aspect < 1 ? 1.25 : .95 : .65, worldWidth / (phone ? 10.3 : 11.5));
+    frameTo = currentFrame(); if (transitionStart === null) frameFrom = frameTo; render();
   }
   function change(index, instant = false) {
     if (!Number.isInteger(index) || !shapes[index] || (index === active && !instant)) return;
     uniforms.uInspect.value.set(0, 0); uniforms.uZoom.value = 1; endDrag();
     if (index !== 0) uniforms.uArrival.value = 1;
-    const m = uniforms.uMorph.value;
+    const m = uniforms.uMorph.value; frameFrom = frameAt(m);
     for (const [fromName, toName] of [['aFrom', 'aTo'], ['aColorFrom', 'aColorTo']]) {
       const from = geometry.getAttribute(fromName), to = geometry.getAttribute(toName);
       interpolateInto(from.array, to.array, m);
       from.needsUpdate = true; to.array.set(toName === 'aTo' ? shapes[index].positions : shapes[index].colors); to.needsUpdate = true;
     }
-    active = index; uniforms.uMorph.value = motion.matches ? 1 : 0; transitionStart = time;
+    active = index; frameTo = currentFrame(); uniforms.uMorph.value = motion.matches ? 1 : 0; transitionStart = time;
     if (motion.matches || instant) { uniforms.uMorph.value = 1; transitionStart = null; uniforms.uNameWeight.value = index === 0 ? 1 : 0; uniforms.uJelly.value = index === 3 ? 1 : 0; syncFlow(); render(); }
   }
   function draw(now) {

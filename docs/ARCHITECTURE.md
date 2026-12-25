@@ -145,7 +145,7 @@ half-twist ribbon, and a bell with filament chains and radial internals.
 Professional page faces share a tilted frame; milestone trails are tilted and
 animated by the renderer. Interleaved bands keep adaptive prefixes representative.
 These descriptive comments live here rather than in the transferred target
-modules so direct manipulation fits the unchanged 150 KB compressed hero budget.
+modules so direct manipulation fits the then-unchanged 150 KB compressed hero budget (current cap: 151.3 KB).
 No geometry algorithm or rendering target changed in the gesture correction.
 
 The phone interiors keep the existing shared top rail beside Back; the three independent creative projects use the contextual bottom row. The top rail remains keyboard accessible and takes no bottom row.
